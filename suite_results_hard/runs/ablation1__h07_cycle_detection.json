@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "h07_cycle_detection",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/deps/resolver.py\n+++ b/deps/resolver.py\n@@ -26,3 +26,7 @@\n                     ready.append(name)\n         ready.sort()\n     return order\n+    if len(order) != len(deps):\n+        stuck = sorted(name for name in deps if name not in order)\n+        raise CycleError(\"circular dependency among: \" + \", \".join(stuck))\n",
+  "locations": [
+    {
+      "file": "deps/resolver.py",
+      "start_line": 17,
+      "end_line": 28,
+      "reason": "After the ready-queue loop, order may be missing nodes that are part of a cycle (their dependency sets never empty). The function must detect this (len(order) < len(deps)) and raise CycleError(remaining nodes) instead of returning the partial list. CycleError is already imported on line 2."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 9228,
+    "output_tokens": 1582,
+    "total_tokens": 10810,
+    "llm_calls": 4,
+    "tool_calls": 5,
+    "total_seconds": 10.61,
+    "phase_seconds": {
+      "index": 0.748,
+      "localize": 4.865,
+      "context": 0.007,
+      "patch": 4.987
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "tests still failing",
+    "applied_with": "recount",
+    "output": "                                       [100%]\n=================================== FAILURES ===================================\n________________________ test_error_lists_the_packages _________________________\n\n    def test_error_lists_the_packages():\n>       with pytest.raises(CycleError) as info:\nE       Failed: DID NOT RAISE CycleError\n\ntests/test_hidden.py:8: Failed\n_______________________________ test_three_cycle _______________________________\n\n    def test_three_cycle():\n>       with pytest.raises(CycleError) as info:\nE       Failed: DID NOT RAISE CycleError\n\ntests/test_hidden.py:15: Failed\n______________________________ test_cycle_raises _______________________________\n\n    def test_cycle_raises():\n>       with pytest.raises(CycleError):\nE       Failed: DID NOT RAISE CycleError\n\ntests/test_resolver.py:20: Failed\n_________________________ test_self_dependency_raises __________________________\n\n    def test_self_dependency_raises():\n>       with pytest.raises(CycleError):\nE       Failed: DID NOT RAISE CycleError\n\ntests/test_resolver.py:25: Failed\n=========================== short test summary info ============================\nFAILED tests/test_hidden.py::test_error_lists_the_packages - Failed: DID NOT ...\nFAILED tests/test_hidden.py::test_three_cycle - Failed: DID NOT RAISE CycleError\nFAILED tests/test_resolver.py::test_cycle_raises - Failed: DID NOT RAISE Cycl...\nFAILED tests/test_resolver.py::test_self_dependency_raises - Failed: DID NOT ...\n4 failed, 5 passed in 0.17s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-170558-70bb46.jsonl"
+}

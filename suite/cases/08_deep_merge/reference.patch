@@ -1,0 +1,17 @@
+diff --git a/configmerge.py b/configmerge.py
+index 5de4b37..b48b110 100644
+--- a/configmerge.py
++++ b/configmerge.py
+@@ -6,7 +6,10 @@ def deep_merge(base, override):
+ 
+     Neither base nor override may be modified.
+     """
+-    result = base
++    result = dict(base)
+     for key, value in override.items():
+-        result[key] = value
++        if isinstance(value, dict) and isinstance(result.get(key), dict):
++            result[key] = deep_merge(result[key], value)
++        else:
++            result[key] = value
+     return result

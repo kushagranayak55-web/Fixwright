@@ -1,0 +1,10 @@
+diff --git a/search/ranker.py b/search/ranker.py
+index 738f40c..34df6ad 100644
+--- a/search/ranker.py
++++ b/search/ranker.py
+@@ -3,4 +3,4 @@
+ 
+ def rank(results):
+     """Best first; equal scores are ordered alphabetically by title."""
+-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)
++    return sorted(results, key=lambda r: (-r.score, r.title))

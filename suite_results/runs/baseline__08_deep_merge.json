@@ -1,0 +1,38 @@
+{
+  "config": "baseline",
+  "case": "08_deep_merge",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/configmerge.py\n+++ b/configmerge.py\n@@ -7,6 +7,10 @@\n     Neither base nor override may be modified.\n     \"\"\"\n-    result = base\n-    for key, value in override.items():\n-        result[key] = value\n-    return result\n+    result = dict(base)\n+    for key, value in override.items():\n+        if isinstance(result.get(key), dict) and isinstance(value, dict):\n+            result[key] = deep_merge(result[key], value)\n+        else:\n+            result[key] = value\n+    return result\n",
+  "locations": [
+    {
+      "file": "configmerge.py",
+      "start_line": 4,
+      "end_line": 12,
+      "reason": "Function body: `result = base` aliases the input (mutating caller's dict), and the loop assigns override values directly instead of recursively merging when both values are dicts."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 5744,
+    "output_tokens": 1326,
+    "total_tokens": 7070,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 8.936,
+    "phase_seconds": {
+      "index": 0.786,
+      "localize": 3.952,
+      "context": 0.008,
+      "patch": 4.187
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "recount",
+    "output": "........                                                                 [100%]\n8 passed in 0.06s\n"
+  },
+  "trace_path": "traces\\baseline-20261204-142921-b60939.jsonl"
+}

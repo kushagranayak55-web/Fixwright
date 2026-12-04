@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h06_scheduler_boundary",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/scheduler/core.py b/scheduler/core.py\nindex 2bd3ef0..a63e312 100644\n--- a/scheduler/core.py\n+++ b/scheduler/core.py\n@@ -5,6 +5,6 @@ from datetime import timedelta\n def next_run(now, hour, minute=0):\n     \"\"\"The next datetime strictly after `now` at hour:minute (seconds and microseconds are 0).\"\"\"\n     candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0)\n-    if candidate < now:\n+    if candidate <= now:\n         candidate += timedelta(days=1)\n     return candidate\n",
+  "locations": [
+    {
+      "file": "scheduler/core.py",
+      "start_line": 5,
+      "end_line": 10,
+      "reason": "next_run: change `if candidate < now:` to `if candidate <= now:` so an exact match on the scheduled minute rolls over to the next day, as the docstring and tests/test_scheduler.py::test_exactly_on_time_runs_tomorrow require."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 28158,
+    "output_tokens": 2762,
+    "total_tokens": 30920,
+    "llm_calls": 6,
+    "tool_calls": 14,
+    "total_seconds": 18.386,
+    "phase_seconds": {
+      "index": 0.795,
+      "localize": 12.837,
+      "context": 0.015,
+      "patch": 4.736
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.12s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261205-032227-6d4843.jsonl"
+}

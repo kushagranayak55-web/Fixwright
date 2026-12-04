@@ -1,0 +1,3 @@
+Inventory allows negative stock
+Removing more items than we have should fail with OutOfStock, but remove_stock() happily returns a negative number.
+Please make sure a failed removal changes nothing.

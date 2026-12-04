@@ -1,0 +1,3 @@
+slugify() leaves extra dashes in URLs
+`slugify("  Hello   World!! ")` gives something like "--hello---world-" but I expect "hello-world".
+Slugs must use single dashes between words and no dash at the start or end.

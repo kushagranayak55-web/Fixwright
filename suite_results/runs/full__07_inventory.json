@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "07_inventory",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/inventory.py b/inventory.py\nindex e1dd130..56cd181 100644\n--- a/inventory.py\n+++ b/inventory.py\n@@ -18,7 +18,10 @@ class Inventory:\n         \"\"\"Remove qty items and return the new level. Raise OutOfStock if not enough.\"\"\"\n         if qty <= 0:\n             raise ValueError(\"qty must be positive\")\n-        self._stock[sku] = self._stock.get(sku, 0) - qty\n+        current = self._stock.get(sku, 0)\n+        if qty > current:\n+            raise OutOfStock(f\"insufficient stock for {sku}: have {current}, need {qty}\")\n+        self._stock[sku] = current - qty\n         return self._stock[sku]\n \n     def available(self, sku):\n",
+  "locations": [
+    {
+      "file": "inventory.py",
+      "start_line": 17,
+      "end_line": 22,
+      "reason": "remove_stock must check self._stock.get(sku, 0) >= qty and raise OutOfStock before mutating; currently it subtracts unconditionally, allowing negative stock and leaving state changed on failure."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 8990,
+    "output_tokens": 1921,
+    "total_tokens": 10911,
+    "llm_calls": 4,
+    "tool_calls": 9,
+    "total_seconds": 13.447,
+    "phase_seconds": {
+      "index": 0.762,
+      "localize": 4.516,
+      "context": 0.008,
+      "patch": 8.151
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\full-20261204-143206-8c617a.jsonl"
+}

@@ -1,0 +1,3 @@
+is_balanced() says "(]" is balanced
+Mismatched brackets should not be accepted. `is_balanced("(]")` returns True but must be False.
+Brackets must also be closed in the correct order.

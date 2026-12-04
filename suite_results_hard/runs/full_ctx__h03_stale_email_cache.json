@@ -1,0 +1,44 @@
+{
+  "config": "full_ctx",
+  "case": "h03_stale_email_cache",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/users/service.py b/users/service.py\nindex d1753ca..70ecd0e 100644\n--- a/users/service.py\n+++ b/users/service.py\n@@ -17,6 +17,9 @@ class UserService:\n         return user\n \n     def update_email(self, user_id, new_email):\n+        old = self.store.get(user_id)\n         user = self.store.set_email(user_id, new_email)\n+        if old is not None:\n+            self.cache.delete(\"email:\" + normalize(old[\"email\"]))\n         self.cache.delete(\"user:\" + str(user_id))\n         return user\n",
+  "locations": [
+    {
+      "file": "users/service.py",
+      "start_line": 19,
+      "end_line": 22,
+      "reason": "update_email must delete the cache entry keyed by the old email (\"email:\"+normalize(old_email)), which is never invalidated; it only deletes \"user:<id>\", a key that find_by_email never writes."
+    },
+    {
+      "file": "users/service.py",
+      "start_line": 9,
+      "end_line": 17,
+      "reason": "find_by_email writes the cache under \"email:\"+normalize(email) and relies on invalidation that never happens for the old address."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 13992,
+    "output_tokens": 1974,
+    "total_tokens": 15966,
+    "llm_calls": 4,
+    "tool_calls": 11,
+    "total_seconds": 14.021,
+    "phase_seconds": {
+      "index": 0.767,
+      "localize": 6.36,
+      "context": 0.027,
+      "patch": 6.86
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.12s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261204-185039-189add.jsonl"
+}

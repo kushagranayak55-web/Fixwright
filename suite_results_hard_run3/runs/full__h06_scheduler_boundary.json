@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "h06_scheduler_boundary",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/scheduler/core.py b/scheduler/core.py\nindex 2bd3ef0..a63e312 100644\n--- a/scheduler/core.py\n+++ b/scheduler/core.py\n@@ -5,6 +5,6 @@ from datetime import timedelta\n def next_run(now, hour, minute=0):\n     \"\"\"The next datetime strictly after `now` at hour:minute (seconds and microseconds are 0).\"\"\"\n     candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0)\n-    if candidate < now:\n+    if candidate <= now:\n         candidate += timedelta(days=1)\n     return candidate\n",
+  "locations": [
+    {
+      "file": "scheduler/core.py",
+      "start_line": 5,
+      "end_line": 10,
+      "reason": "next_run uses `candidate < now`; when now is exactly hour:minute:00.000000, candidate == now is returned instead of advancing one day, so the job is re-scheduled to run immediately. Change to `<=` to match the 'strictly after' contract (line 8 is the faulty comparison)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 19308,
+    "output_tokens": 1978,
+    "total_tokens": 21286,
+    "llm_calls": 5,
+    "tool_calls": 12,
+    "total_seconds": 13.6,
+    "phase_seconds": {
+      "index": 0.727,
+      "localize": 8.906,
+      "context": 0.005,
+      "patch": 3.959
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.10s\n"
+  },
+  "trace_path": "traces\\full-20261204-175454-163d4c.jsonl"
+}

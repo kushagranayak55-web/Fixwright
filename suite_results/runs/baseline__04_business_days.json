@@ -1,0 +1,38 @@
+{
+  "config": "baseline",
+  "case": "04_business_days",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/workdays.py\n+++ b/workdays.py\n@@ -5,3 +5,3 @@\n def is_business_day(day):\n     \"\"\"Monday to Friday are business days.\"\"\"\n-    return day.weekday() <= 5\n+    return day.weekday() <= 4\n",
+  "locations": [
+    {
+      "file": "workdays.py",
+      "start_line": 5,
+      "end_line": 7,
+      "reason": "Off-by-one in weekday bound: `<= 5` includes Saturday; should be `<= 4` (Mon-Fri only)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 5779,
+    "output_tokens": 1011,
+    "total_tokens": 6790,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 7.693,
+    "phase_seconds": {
+      "index": 0.764,
+      "localize": 4.476,
+      "context": 0.009,
+      "patch": 2.441
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "recount+unidiff-zero",
+    "output": "........                                                                 [100%]\n8 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\baseline-20261204-142844-ec9251.jsonl"
+}

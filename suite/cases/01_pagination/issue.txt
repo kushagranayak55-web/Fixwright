@@ -1,0 +1,3 @@
+total_pages() undercounts pages
+In our list view, 10 items shown 3 per page gives only 3 pages, so the last item can never be reached.
+`total_pages(10, 3)` returns 3 but I expected 4. Please fix.

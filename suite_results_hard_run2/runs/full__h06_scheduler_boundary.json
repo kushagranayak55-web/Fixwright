@@ -1,0 +1,44 @@
+{
+  "config": "full",
+  "case": "h06_scheduler_boundary",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/scheduler/core.py b/scheduler/core.py\nindex 2bd3ef0..a63e312 100644\n--- a/scheduler/core.py\n+++ b/scheduler/core.py\n@@ -5,6 +5,6 @@ from datetime import timedelta\n def next_run(now, hour, minute=0):\n     \"\"\"The next datetime strictly after `now` at hour:minute (seconds and microseconds are 0).\"\"\"\n     candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0)\n-    if candidate < now:\n+    if candidate <= now:\n         candidate += timedelta(days=1)\n     return candidate\n",
+  "locations": [
+    {
+      "file": "scheduler/core.py",
+      "start_line": 5,
+      "end_line": 10,
+      "reason": "next_run uses `candidate < now`, so when now is exactly hour:minute:00 it returns the same instant instead of advancing a day. Change the comparison to `<=` so the result is strictly after `now`."
+    },
+    {
+      "file": "scheduler/jobs.py",
+      "start_line": 12,
+      "end_line": 13,
+      "reason": "DailyJob.next_after delegates to next_run; it inherits the bug and is the call path the scheduler uses to pick the next run."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 28265,
+    "output_tokens": 3254,
+    "total_tokens": 31519,
+    "llm_calls": 6,
+    "tool_calls": 15,
+    "total_seconds": 19.863,
+    "phase_seconds": {
+      "index": 0.721,
+      "localize": 13.691,
+      "context": 0.011,
+      "patch": 5.438
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.26s\n"
+  },
+  "trace_path": "traces\\full-20261204-174859-8aa65e.jsonl"
+}

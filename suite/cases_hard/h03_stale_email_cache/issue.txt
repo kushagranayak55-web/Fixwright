@@ -1,0 +1,2 @@
+Old email still finds the account after a user changes it
+After a user changes their email, the old address keeps finding the account for a while. Restarting the server fixes it.

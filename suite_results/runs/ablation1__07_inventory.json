@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "07_inventory",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/inventory.py\n+++ b/inventory.py\n@@ -17,8 +17,10 @@\n     def remove_stock(self, sku, qty):\n         \"\"\"Remove qty items and return the new level. Raise OutOfStock if not enough.\"\"\"\n         if qty <= 0:\n             raise ValueError(\"qty must be positive\")\n-        self._stock[sku] = self._stock.get(sku, 0) - qty\n-        return self._stock[sku]\n+        current = self._stock.get(sku, 0)\n+        if qty > current:\n+            raise OutOfStock(f\"only {current} of {sku} available, requested {qty}\")\n+        self._stock[sku] = current - qty\n+        return self._stock[sku]\n \n     def available(self, sku):\n",
+  "locations": [
+    {
+      "file": "inventory.py",
+      "start_line": 17,
+      "end_line": 22,
+      "reason": "remove_stock lacks the 'qty > available' check; it must raise OutOfStock before modifying self._stock[sku] (currently it unconditionally subtracts and writes the negative value)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 8980,
+    "output_tokens": 861,
+    "total_tokens": 9841,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 6.974,
+    "phase_seconds": {
+      "index": 0.765,
+      "localize": 4.365,
+      "context": 0.008,
+      "patch": 1.832
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "recount",
+    "output": ".......                                                                  [100%]\n7 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-143015-f8aa03.jsonl"
+}

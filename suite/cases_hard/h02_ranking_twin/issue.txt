@@ -1,0 +1,3 @@
+Search results with the same relevance come back in the wrong order
+Documented behaviour: documents with equal scores are listed A-Z by title. We see Z-A.
+Reproduce with two documents that match the query equally well.

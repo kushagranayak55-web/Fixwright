@@ -1,0 +1,44 @@
+{
+  "config": "ablation2",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -1,6 +1,6 @@\n \"\"\"Ranks search hits.\"\"\"\n \n \n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "rank() uses reverse=True on the (score, title) tuple, which reverses the title tie-break to Z-A. Should be key=lambda r: (-r.score, r.title) with no reverse."
+    },
+    {
+      "file": "search/legacy_ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Same bug in the legacy copy of rank(); fix it too if it is still used anywhere."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 15886,
+    "output_tokens": 1729,
+    "total_tokens": 17615,
+    "llm_calls": 5,
+    "tool_calls": 10,
+    "total_seconds": 11.425,
+    "phase_seconds": {
+      "index": 1.257,
+      "localize": 7.552,
+      "context": 0.02,
+      "patch": 2.592
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.13s\n"
+  },
+  "trace_path": "traces\\ablation2-20261205-032419-f01f38.jsonl"
+}

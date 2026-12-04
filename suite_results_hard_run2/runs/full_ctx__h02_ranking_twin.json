@@ -1,0 +1,44 @@
+{
+  "config": "full_ctx",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "apply failed: error: patch failed: search/ranker.py:4\nerror: search/ranker.py: patch does not apply\nerror: patch failed: search/legacy_ranker.py:4\nerror: search/legacy_ranker.py: patch does not apply",
+  "attempts": 3,
+  "patch": "--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -4,3 +4,3 @@\n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n--- a/search/legacy_ranker.py\n+++ b/search/legacy_ranker.py\n@@ -4,5 +4,5 @@\n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n \n \n def rank_by_title(results):\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "rank() uses reverse=True on (score, title), which reverses the alphabetical tie-break. Use key=(-score, title) with ascending sort."
+    },
+    {
+      "file": "search/legacy_ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Same bug in the legacy copy of rank(): reverse=True on (score, title) yields Z-A for ties."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 14717,
+    "output_tokens": 4609,
+    "total_tokens": 19326,
+    "llm_calls": 6,
+    "tool_calls": 16,
+    "total_seconds": 26.048,
+    "phase_seconds": {
+      "index": 0.783,
+      "localize": 5.927,
+      "context": 0.022,
+      "patch": 19.313
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.13s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261205-032134-5e307d.jsonl"
+}

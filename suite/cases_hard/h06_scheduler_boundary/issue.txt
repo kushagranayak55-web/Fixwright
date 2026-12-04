@@ -1,0 +1,2 @@
+Daily 09:00 job runs twice
+Our 09:00 daily job fires at 09:00:00 and then again straight away. It only happens when the scheduler wakes up exactly on the minute.

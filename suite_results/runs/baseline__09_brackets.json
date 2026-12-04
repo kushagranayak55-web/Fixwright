@@ -1,0 +1,29 @@
+{
+  "config": "baseline",
+  "case": "09_brackets",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "RuntimeError: localization_failed: no usable locations found",
+  "attempts": 0,
+  "patch": null,
+  "locations": [],
+  "metrics": {
+    "input_tokens": 5161,
+    "output_tokens": 609,
+    "total_tokens": 5770,
+    "llm_calls": 3,
+    "tool_calls": 4,
+    "total_seconds": 5.334,
+    "phase_seconds": {
+      "index": 0.76,
+      "localize": 4.563
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "no patch produced",
+    "applied_with": null,
+    "output": ""
+  },
+  "trace_path": "traces\\baseline-20261204-142930-510b56.jsonl"
+}

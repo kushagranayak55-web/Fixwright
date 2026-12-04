@@ -1,0 +1,26 @@
+diff --git a/acl/check.py b/acl/check.py
+index c4371b9..3ba741f 100644
+--- a/acl/check.py
++++ b/acl/check.py
+@@ -8,8 +8,8 @@ def can(user, action):
+     A user may do what their role allows plus any `allow_extra` grants.
+     An explicit `deny` always wins over everything else.
+     """
+-    if action in user.get("allow_extra", set()):
+-        return True
+     if action in user.get("deny", set()):
+         return False
++    if action in user.get("allow_extra", set()):
++        return True
+     return action in permissions_for(user["role"])
+diff --git a/acl/roles.py b/acl/roles.py
+index 25ee50d..e317c30 100644
+--- a/acl/roles.py
++++ b/acl/roles.py
+@@ -13,5 +13,5 @@ def permissions_for(role):
+     perms = set(info["allow"])
+     parent = info["inherits"]
+     if parent:
+-        perms |= ROLES[parent]["allow"]
++        perms |= permissions_for(parent)
+     return perms

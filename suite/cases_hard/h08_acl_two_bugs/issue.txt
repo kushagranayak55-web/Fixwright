@@ -1,0 +1,2 @@
+Admins get permission denied when reading documents
+Users with role admin cannot read documents even though admins should be able to do everything editors and viewers can.

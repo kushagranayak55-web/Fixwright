@@ -1,0 +1,29 @@
+{
+  "config": "full_ctx",
+  "case": "h08_acl_two_bugs",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "RuntimeError: localization_failed: no usable locations found",
+  "attempts": 0,
+  "patch": null,
+  "locations": [],
+  "metrics": {
+    "input_tokens": 8426,
+    "output_tokens": 771,
+    "total_tokens": 9197,
+    "llm_calls": 3,
+    "tool_calls": 5,
+    "total_seconds": 5.767,
+    "phase_seconds": {
+      "index": 0.837,
+      "localize": 4.926
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "no patch produced",
+    "applied_with": null,
+    "output": ""
+  },
+  "trace_path": "traces\\full_ctx-20261205-032301-c8f051.jsonl"
+}

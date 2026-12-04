@@ -1,0 +1,29 @@
+{
+  "config": "baseline",
+  "case": "h03_stale_email_cache",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "RuntimeError: localization_failed: no usable locations found",
+  "attempts": 0,
+  "patch": null,
+  "locations": [],
+  "metrics": {
+    "input_tokens": 6078,
+    "output_tokens": 831,
+    "total_tokens": 6909,
+    "llm_calls": 3,
+    "tool_calls": 5,
+    "total_seconds": 5.876,
+    "phase_seconds": {
+      "index": 0.809,
+      "localize": 5.063
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "no patch produced",
+    "applied_with": null,
+    "output": ""
+  },
+  "trace_path": "traces\\baseline-20261204-174439-766917.jsonl"
+}

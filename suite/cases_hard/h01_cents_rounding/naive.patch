@@ -1,0 +1,13 @@
+diff --git a/billing/invoice.py b/billing/invoice.py
+index b07cbcd..b67aef8 100644
+--- a/billing/invoice.py
++++ b/billing/invoice.py
+@@ -3,7 +3,7 @@
+ 
+ def line_total_cents(unit_price, quantity):
+     """Total for one invoice line, in cents."""
+-    return int(unit_price * quantity * 100)
++    return round(unit_price * quantity * 100)
+ 
+ 
+ def invoice_total_cents(lines):

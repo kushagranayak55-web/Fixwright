@@ -1,0 +1,44 @@
+{
+  "config": "ablation1",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -3,4 +3,4 @@\n \n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Root cause: reverse=True applies to the title tie-breaker as well as the score, so equal-score results come out Z-A. Use key=(-score, title) without reverse."
+    },
+    {
+      "file": "search/legacy_ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Same buggy rank() implementation duplicated here; apply the same fix if this module is used."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11041,
+    "output_tokens": 1526,
+    "total_tokens": 12567,
+    "llm_calls": 4,
+    "tool_calls": 8,
+    "total_seconds": 9.639,
+    "phase_seconds": {
+      "index": 0.73,
+      "localize": 6.284,
+      "context": 0.009,
+      "patch": 2.614
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.07s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-175134-8dd340.jsonl"
+}

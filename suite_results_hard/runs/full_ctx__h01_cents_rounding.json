@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h01_cents_rounding",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "apply failed: error: patch failed: billing/tax.py:3\nerror: billing/tax.py: patch does not apply",
+  "attempts": 3,
+  "patch": "--- a/billing/invoice.py\n+++ b/billing/invoice.py\n@@ -3,7 +3,7 @@\n \n def line_total_cents(unit_price, quantity):\n     \"\"\"Total for one invoice line, in cents.\"\"\"\n-    return int(unit_price * quantity * 100)\n+    return round(unit_price * quantity * 100)\n \n \n def invoice_total_cents(lines):\n--- a/billing/tax.py\n+++ b/billing/tax.py\n@@ -3,5 +3,5 @@\n \n def tax_cents(amount, rate):\n     \"\"\"Tax in cents on a dollar amount at the given rate (0.2 means 20%).\"\"\"\n-    return int(amount * rate * 100)\n+    return round(amount * rate * 100)\n \n",
+  "locations": [
+    {
+      "file": "billing/invoice.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "int() truncates the float product (19.99*100 = 1998.9999...), losing a cent. Should use round(...) or Decimal-based arithmetic to convert to cents."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11184,
+    "output_tokens": 4084,
+    "total_tokens": 15268,
+    "llm_calls": 6,
+    "tool_calls": 15,
+    "total_seconds": 25.879,
+    "phase_seconds": {
+      "index": 0.777,
+      "localize": 5.021,
+      "context": 0.024,
+      "patch": 20.049
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "patch does not apply",
+    "applied_with": null,
+    "output": "error: b/billing/invoice.py: No such file or directory"
+  },
+  "trace_path": "traces\\full_ctx-20261204-185000-bc1d13.jsonl"
+}

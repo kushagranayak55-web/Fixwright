@@ -1,0 +1,44 @@
+{
+  "config": "full",
+  "case": "h03_stale_email_cache",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 2,
+  "patch": "diff --git a/users/service.py b/users/service.py\nindex d1753ca..0780cd8 100644\n--- a/users/service.py\n+++ b/users/service.py\n@@ -17,6 +17,10 @@ class UserService:\n         return user\n \n     def update_email(self, user_id, new_email):\n+        old = self.store.get(user_id)\n         user = self.store.set_email(user_id, new_email)\n+        if old is not None:\n+            self.cache.delete(\"email:\" + normalize(old[\"email\"]))\n+        self.cache.delete(\"email:\" + normalize(new_email))\n         self.cache.delete(\"user:\" + str(user_id))\n         return user\n",
+  "locations": [
+    {
+      "file": "users/service.py",
+      "start_line": 19,
+      "end_line": 22,
+      "reason": "update_email invalidates the wrong cache key ('user:<id>') and never removes the stale 'email:<old email>' entry that find_by_email populated, so the old address keeps returning the account."
+    },
+    {
+      "file": "users/service.py",
+      "start_line": 9,
+      "end_line": 17,
+      "reason": "find_by_email writes the cache under 'email:<normalized email>', the key that update_email must invalidate for the old address."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 15432,
+    "output_tokens": 3351,
+    "total_tokens": 18783,
+    "llm_calls": 5,
+    "tool_calls": 13,
+    "total_seconds": 20.337,
+    "phase_seconds": {
+      "index": 0.725,
+      "localize": 6.248,
+      "context": 0.007,
+      "patch": 13.355
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.07s\n"
+  },
+  "trace_path": "traces\\full-20261204-173702-e0f262.jsonl"
+}

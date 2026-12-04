@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "08_deep_merge",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/configmerge.py\n+++ b/configmerge.py\n@@ -6,7 +6,10 @@\n \n     Neither base nor override may be modified.\n     \"\"\"\n-    result = base\n-    for key, value in override.items():\n-        result[key] = value\n+    result = dict(base)\n+    for key, value in override.items():\n+        if isinstance(value, dict) and isinstance(result.get(key), dict):\n+            result[key] = deep_merge(result[key], value)\n+        else:\n+            result[key] = value\n     return result\n",
+  "locations": [
+    {
+      "file": "configmerge.py",
+      "start_line": 4,
+      "end_line": 12,
+      "reason": "Root cause: `result = base` does not copy, so base is mutated; the loop does a shallow `result[key] = value` and never merges nested dicts recursively, so nested settings are overwritten. Needs a copy of base and a recursive merge when both values are dicts."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 7095,
+    "output_tokens": 1479,
+    "total_tokens": 8574,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 10.256,
+    "phase_seconds": {
+      "index": 0.77,
+      "localize": 4.777,
+      "context": 0.01,
+      "patch": 4.694
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "........                                                                 [100%]\n8 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-143022-f57d8f.jsonl"
+}

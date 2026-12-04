@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h07_cycle_detection",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 3,
+  "patch": "diff --git a/deps/resolver.py b/deps/resolver.py\nindex 33450dd..1b03b5d 100644\n--- a/deps/resolver.py\n+++ b/deps/resolver.py\n@@ -25,4 +25,7 @@ def install_order(graph):\n                 if not ds and name not in order and name not in ready:\n                     ready.append(name)\n         ready.sort()\n+    leftover = [name for name in deps if name not in order]\n+    if leftover:\n+        raise CycleError(leftover)\n     return order\n",
+  "locations": [
+    {
+      "file": "deps/resolver.py",
+      "start_line": 17,
+      "end_line": 28,
+      "reason": "After the Kahn loop, order must be checked against deps. If len(order) < len(deps), raise CycleError with the remaining nodes (those not in order) so the cycle is reported instead of returning an incomplete list. The CycleError import on line 2 is already present."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 13362,
+    "output_tokens": 2813,
+    "total_tokens": 16175,
+    "llm_calls": 6,
+    "tool_calls": 19,
+    "total_seconds": 22.13,
+    "phase_seconds": {
+      "index": 0.763,
+      "localize": 4.964,
+      "context": 0.03,
+      "patch": 16.366
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.13s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261204-185139-150681.jsonl"
+}

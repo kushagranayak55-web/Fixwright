@@ -1,0 +1,38 @@
+{
+  "config": "baseline",
+  "case": "h06_scheduler_boundary",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/scheduler/core.py\n+++ b/scheduler/core.py\n@@ -5,6 +5,6 @@\n def next_run(now, hour, minute=0):\n     \"\"\"The next datetime strictly after `now` at hour:minute (seconds and microseconds are 0).\"\"\"\n     candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0)\n-    if candidate < now:\n+    if candidate <= now:\n         candidate += timedelta(days=1)\n     return candidate\n",
+  "locations": [
+    {
+      "file": "scheduler/core.py",
+      "start_line": 7,
+      "end_line": 9,
+      "reason": "Comparison `candidate < now` should be `candidate <= now`; at exactly hour:minute:00 the candidate equals now and is not advanced by a day, so the job is rescheduled for the same instant."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 19008,
+    "output_tokens": 4303,
+    "total_tokens": 23311,
+    "llm_calls": 7,
+    "tool_calls": 10,
+    "total_seconds": 24.356,
+    "phase_seconds": {
+      "index": 0.729,
+      "localize": 20.967,
+      "context": 0.005,
+      "patch": 2.652
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.08s\n"
+  },
+  "trace_path": "traces\\baseline-20261204-174508-cb2030.jsonl"
+}

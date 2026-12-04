@@ -1,0 +1,3 @@
+Invoice total is one cent short
+A customer was charged 19.98 for one item priced at 19.99. Our manual checks of other amounts looked fine.
+Started after the pricing refactor.

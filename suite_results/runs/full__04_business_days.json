@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "04_business_days",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/workdays.py b/workdays.py\nindex 7223029..011c906 100644\n--- a/workdays.py\n+++ b/workdays.py\n@@ -4,7 +4,7 @@ from datetime import timedelta\n \n def is_business_day(day):\n     \"\"\"Monday to Friday are business days.\"\"\"\n-    return day.weekday() <= 5\n+    return day.weekday() < 5\n \n \n def business_days_between(start, end):\n",
+  "locations": [
+    {
+      "file": "workdays.py",
+      "start_line": 5,
+      "end_line": 7,
+      "reason": "Off-by-one in weekday check: `<= 5` includes Saturday (weekday 5); should be `< 5` so only Mon-Fri count. This is the root cause of the extra counted day."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 7510,
+    "output_tokens": 1099,
+    "total_tokens": 8609,
+    "llm_calls": 4,
+    "tool_calls": 9,
+    "total_seconds": 10.111,
+    "phase_seconds": {
+      "index": 1.297,
+      "localize": 4.532,
+      "context": 0.008,
+      "patch": 4.27
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "........                                                                 [100%]\n8 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\full-20261204-143132-5492ac.jsonl"
+}

@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h08_acl_two_bugs",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "apply failed: error: patch failed: acl/roles.py:10\nerror: acl/roles.py: patch does not apply",
+  "attempts": 3,
+  "patch": "--- a/acl/roles.py\n+++ b/acl/roles.py\n@@ -10,8 +10,8 @@ def permissions_for(role):\n     \"\"\"All actions a role may perform, including everything it inherits.\"\"\"\n     info = ROLES[role]\n     perms = set(info[\"allow\"])\n     parent = info[\"inherits\"]\n     if parent:\n-        perms |= ROLES[parent][\"allow\"]\n+        perms |= permissions_for(parent)\n     return perms\n--- a/acl/check.py\n+++ b/acl/check.py\n@@ -8,8 +8,8 @@ def can(user, action):\n     A user may do what their role allows plus any `allow_extra` grants.\n     An explicit `deny` always wins over everything else.\n     \"\"\"\n-    if action in user.get(\"allow_extra\", set()):\n-        return True\n     if action in user.get(\"deny\", set()):\n         return False\n+    if action in user.get(\"allow_extra\", set()):\n+        return True\n     return action in permissions_for(user[\"role\"])\n",
+  "locations": [
+    {
+      "file": "acl/roles.py",
+      "start_line": 10,
+      "end_line": 17,
+      "reason": "Inheritance is not transitive: line 16 uses ROLES[parent][\"allow\"] rather than the parent's full permissions (permissions_for(parent)), so grandparent permissions (viewer's 'read') are dropped for admin. Fix by making it recurse: perms |= permissions_for(parent)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 13134,
+    "output_tokens": 3926,
+    "total_tokens": 17060,
+    "llm_calls": 6,
+    "tool_calls": 16,
+    "total_seconds": 23.013,
+    "phase_seconds": {
+      "index": 0.79,
+      "localize": 5.299,
+      "context": 0.021,
+      "patch": 16.896
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "patch does not apply",
+    "applied_with": null,
+    "output": "error: b/acl/roles.py: No such file or directory"
+  },
+  "trace_path": "traces\\full_ctx-20261204-185203-d85149.jsonl"
+}

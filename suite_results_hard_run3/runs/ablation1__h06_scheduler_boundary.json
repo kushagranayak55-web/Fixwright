@@ -1,0 +1,44 @@
+{
+  "config": "ablation1",
+  "case": "h06_scheduler_boundary",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/scheduler/core.py\n+++ b/scheduler/core.py\n@@ -6,5 +6,5 @@\n     \"\"\"The next datetime strictly after `now` at hour:minute (seconds and microseconds are 0).\"\"\"\n     candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0)\n-    if candidate < now:\n+    if candidate <= now:\n         candidate += timedelta(days=1)\n     return candidate\n",
+  "locations": [
+    {
+      "file": "scheduler/core.py",
+      "start_line": 7,
+      "end_line": 9,
+      "reason": "Comparison must be `candidate <= now` so that when now is exactly on the scheduled minute the next run is tomorrow, not the same instant. This is the root cause of the duplicate fire."
+    },
+    {
+      "file": "scheduler/jobs.py",
+      "start_line": 12,
+      "end_line": 13,
+      "reason": "DailyJob.next_after delegates to next_run; it is the entry point the scheduler uses to compute the next fire time, so it is where the wrong value propagates. No change expected here if next_run is fixed."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 45844,
+    "output_tokens": 5061,
+    "total_tokens": 50905,
+    "llm_calls": 8,
+    "tool_calls": 11,
+    "total_seconds": 26.79,
+    "phase_seconds": {
+      "index": 0.729,
+      "localize": 23.01,
+      "context": 0.009,
+      "patch": 3.041
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.14s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-175221-fa67f1.jsonl"
+}

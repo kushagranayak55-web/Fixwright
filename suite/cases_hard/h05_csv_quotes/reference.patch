@@ -1,0 +1,31 @@
+diff --git a/csvlite/reader.py b/csvlite/reader.py
+index 7cea3d7..6d73950 100644
+--- a/csvlite/reader.py
++++ b/csvlite/reader.py
+@@ -7,4 +7,25 @@ def parse_line(line):
+     Fields may be wrapped in double quotes. Inside quotes a comma is literal and a
+     doubled quote ("") stands for one literal quote. Spaces are kept as they are.
+     """
+-    return [field.strip('"') for field in line.split(",")]
++    fields, current, in_quotes, i = [], [], False, 0
++    while i < len(line):
++        ch = line[i]
++        if in_quotes:
++            if ch == '"':
++                if i + 1 < len(line) and line[i + 1] == '"':
++                    current.append('"')
++                    i += 1
++                else:
++                    in_quotes = False
++            else:
++                current.append(ch)
++        elif ch == '"':
++            in_quotes = True
++        elif ch == ",":
++            fields.append("".join(current))
++            current = []
++        else:
++            current.append(ch)
++        i += 1
++    fields.append("".join(current))
++    return fields

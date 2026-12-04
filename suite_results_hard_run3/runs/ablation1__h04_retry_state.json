@@ -1,0 +1,44 @@
+{
+  "config": "ablation1",
+  "case": "h04_retry_state",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/resilience/retry.py\n+++ b/resilience/retry.py\n@@ -10,5 +10,4 @@\n     `sleep(delay)` is called between attempts.\n     \"\"\"\n-    attempts = 0\n \n     def decorator(func):\n@@ -15,5 +14,5 @@\n         @functools.wraps(func)\n         def wrapper(*args, **kwargs):\n-            nonlocal attempts\n+            attempts = 0\n             while True:\n                 try:\n",
+  "locations": [
+    {
+      "file": "resilience/retry.py",
+      "start_line": 12,
+      "end_line": 12,
+      "reason": "`attempts = 0` is defined once at factory level, so state persists across all calls of the decorated function."
+    },
+    {
+      "file": "resilience/retry.py",
+      "start_line": 16,
+      "end_line": 25,
+      "reason": "wrapper uses `nonlocal attempts` and never resets it; the counter should be a fresh local variable (set to 0) at the start of each wrapper invocation."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 8748,
+    "output_tokens": 1626,
+    "total_tokens": 10374,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 9.451,
+    "phase_seconds": {
+      "index": 0.739,
+      "localize": 4.301,
+      "context": 0.005,
+      "patch": 4.404
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.11s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-175159-a8045d.jsonl"
+}

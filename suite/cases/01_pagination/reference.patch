@@ -1,0 +1,13 @@
+diff --git a/pagination.py b/pagination.py
+index cec4058..b69b610 100644
+--- a/pagination.py
++++ b/pagination.py
+@@ -5,7 +5,7 @@ def total_pages(total_items, per_page):
+     """Number of pages needed to show total_items, per_page at a time."""
+     if per_page <= 0:
+         raise ValueError("per_page must be positive")
+-    return total_items // per_page
++    return -(-total_items // per_page)
+ 
+ 
+ def get_page(items, page, per_page):

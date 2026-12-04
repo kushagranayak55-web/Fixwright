@@ -1,0 +1,3 @@
+Install order silently drops packages with circular dependencies
+If package a needs b and b needs a, install_order() returns an incomplete list and the install carries on.
+It should fail loudly and tell us which packages are involved.

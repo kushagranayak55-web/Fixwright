@@ -1,0 +1,44 @@
+{
+  "config": "full",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/search/ranker.py b/search/ranker.py\nindex 738f40c..34df6ad 100644\n--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -3,4 +3,4 @@\n \n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "rank() sorts by (r.score, r.title) with reverse=True, which reverses the title tie-break to Z-A. Should use key=lambda r: (-r.score, r.title) and no reverse flag."
+    },
+    {
+      "file": "search/legacy_ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Same bug as ranker.rank (identical code: reverse=True on (score, title)). Not called by search.engine, but it has the same documented-behaviour violation and should get the same fix."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11273,
+    "output_tokens": 1749,
+    "total_tokens": 13022,
+    "llm_calls": 4,
+    "tool_calls": 13,
+    "total_seconds": 11.698,
+    "phase_seconds": {
+      "index": 0.717,
+      "localize": 6.382,
+      "context": 0.008,
+      "patch": 4.589
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.11s\n"
+  },
+  "trace_path": "traces\\full-20261204-174747-480d01.jsonl"
+}

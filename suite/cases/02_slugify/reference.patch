@@ -1,0 +1,12 @@
+diff --git a/slugs.py b/slugs.py
+index 54beb56..fc67339 100644
+--- a/slugs.py
++++ b/slugs.py
+@@ -6,5 +6,5 @@ def slugify(text):
+     """Convert text to a URL slug: lowercase letters/digits joined by single dashes."""
+     text = text.lower()
+     text = re.sub(r"[^a-z0-9\s-]", "", text)
+-    text = text.replace(" ", "-")
+-    return text
++    text = re.sub(r"[\s-]+", "-", text)
++    return text.strip("-")

@@ -1,0 +1,38 @@
+{
+  "config": "baseline",
+  "case": "10_backoff",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/retry.py\n+++ b/retry.py\n@@ -4,11 +4,11 @@\n def backoff_delays(attempts, base=1.0, factor=2.0, cap=30.0):\n     \"\"\"Seconds to wait before each retry: base, base*factor, ... never more than cap.\"\"\"\n     delays = []\n-    delay = base * factor\n+    delay = base\n     for _ in range(attempts):\n-        delays.append(delay)\n+        delays.append(min(delay, cap))\n         delay *= factor\n     return delays\n",
+  "locations": [
+    {
+      "file": "retry.py",
+      "start_line": 6,
+      "end_line": 11,
+      "reason": "Initial delay should be base (not base*factor), and each appended delay should be min(delay, cap)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 5684,
+    "output_tokens": 674,
+    "total_tokens": 6358,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 5.882,
+    "phase_seconds": {
+      "index": 0.768,
+      "localize": 3.575,
+      "context": 0.007,
+      "patch": 1.529
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "recount",
+    "output": ".......                                                                  [100%]\n7 passed in 0.06s\n"
+  },
+  "trace_path": "traces\\baseline-20261204-142935-91e258.jsonl"
+}

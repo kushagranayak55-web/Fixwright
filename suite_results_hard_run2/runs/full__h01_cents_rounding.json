@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "h01_cents_rounding",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "model did not return a diff",
+  "attempts": 3,
+  "patch": "--- a/billing/invoice.py\n+++ b/billing/invoice.py\n@@ -4,8 +4,12 @@\n def line_total_cents(unit_price, quantity):\n     \"\"\"Total for one invoice line, in cents.\"\"\"\n-    return int(unit_price * quantity * 100)\n+    return round(unit_price * quantity * 100)\n \n \n def invoice_total_cents(lines):\n     \"\"\"lines: iterable of (unit_price, quantity).\"\"\"\n     return sum(line_total_cents(price, qty) for price, qty in lines)\n+\n+\n+def tax_cents(amount, rate):\n+    \"\"\"Tax on amount (dollars) at rate, in cents, rounded to nearest cent.\"\"\"\n+    return round(amount * rate * 100)\n",
+  "locations": [
+    {
+      "file": "billing/invoice.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Truncating with int() on a float product drops a cent when the float is just below the exact value (19.99*100 = 1998.99...). Should round to nearest cent, e.g. round(unit_price * quantity * 100), or compute with Decimal."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 12887,
+    "output_tokens": 4506,
+    "total_tokens": 17393,
+    "llm_calls": 6,
+    "tool_calls": 12,
+    "total_seconds": 27.443,
+    "phase_seconds": {
+      "index": 0.833,
+      "localize": 5.48,
+      "context": 0.005,
+      "patch": 21.121
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "tests still failing",
+    "applied_with": "strict",
+    "output": "===================== FAILURES ===================================\n___________________________________ test_tax ___________________________________\n\n    def test_tax():\n>       assert tax_cents(19.99, 0.1) == 200\nE       assert 199 == 200\nE        +  where 199 = tax_cents(19.99, 0.1)\n\ntests/test_billing.py:15: AssertionError\n________________________________ test_discount _________________________________\n\n    def test_discount():\n>       assert discount_cents(19.99, 10) == 200\nE       assert 199 == 200\nE        +  where 199 = discount_cents(19.99, 10)\n\ntests/test_billing.py:19: AssertionError\n________________________________ test_tax_edges ________________________________\n\n    def test_tax_edges():\n>       assert tax_cents(0.29, 1.0) == 29\nE       assert 28 == 29\nE        +  where 28 = tax_cents(0.29, 1.0)\n\ntests/test_hidden.py:14: AssertionError\n_____________________________ test_discount_edges ______________________________\n\n    def test_discount_edges():\n>       assert discount_cents(1.15, 100) == 115\nE       assert 114 == 115\nE        +  where 114 = discount_cents(1.15, 100)\n\ntests/test_hidden.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_billing.py::test_tax - assert 199 == 200\nFAILED tests/test_billing.py::test_discount - assert 199 == 200\nFAILED tests/test_hidden.py::test_tax_edges - assert 28 == 29\nFAILED tests/test_hidden.py::test_discount_edges - assert 114 == 115\n4 failed, 7 passed in 0.17s\n"
+  },
+  "trace_path": "traces\\full-20261204-174719-ba9ffa.jsonl"
+}

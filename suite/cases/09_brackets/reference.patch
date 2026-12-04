@@ -1,0 +1,22 @@
+diff --git a/brackets.py b/brackets.py
+index 0b4a5c8..deacd30 100644
+--- a/brackets.py
++++ b/brackets.py
+@@ -5,12 +5,11 @@ PAIRS = {")": "(", "]": "[", "}": "{"}
+ 
+ def is_balanced(text):
+     """True if every bracket in text is closed by the matching bracket in the right order."""
+-    opens = 0
++    stack = []
+     for ch in text:
+         if ch in "([{":
+-            opens += 1
+-        elif ch in ")]}":
+-            opens -= 1
+-            if opens < 0:
++            stack.append(ch)
++        elif ch in PAIRS:
++            if not stack or stack.pop() != PAIRS[ch]:
+                 return False
+-    return opens == 0
++    return not stack

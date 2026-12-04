@@ -1,0 +1,15 @@
+diff --git a/inventory.py b/inventory.py
+index e1dd130..1ee0b83 100644
+--- a/inventory.py
++++ b/inventory.py
+@@ -18,7 +18,9 @@ class Inventory:
+         """Remove qty items and return the new level. Raise OutOfStock if not enough."""
+         if qty <= 0:
+             raise ValueError("qty must be positive")
+-        self._stock[sku] = self._stock.get(sku, 0) - qty
++        if qty > self._stock.get(sku, 0):
++            raise OutOfStock(f"only {self._stock.get(sku, 0)} of {sku} available")
++        self._stock[sku] -= qty
+         return self._stock[sku]
+ 
+     def available(self, sku):

@@ -1,0 +1,44 @@
+{
+  "config": "ablation1",
+  "case": "h03_stale_email_cache",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/users/service.py\n+++ b/users/service.py\n@@ -19,4 +19,8 @@\n     def update_email(self, user_id, new_email):\n+        old_user = self.store.get_by_id(user_id)\n         user = self.store.set_email(user_id, new_email)\n         self.cache.delete(\"user:\" + str(user_id))\n+        if old_user is not None:\n+            self.cache.delete(\"email:\" + normalize(old_user.email))\n+        self.cache.delete(\"email:\" + normalize(new_email))\n         return user\n",
+  "locations": [
+    {
+      "file": "users/service.py",
+      "start_line": 19,
+      "end_line": 22,
+      "reason": "update_email must look up the user's current email before changing it and delete the \"email:<normalized old email>\" cache entry. Currently it only deletes \"user:<id>\", so the stale email lookup stays cached."
+    },
+    {
+      "file": "users/service.py",
+      "start_line": 9,
+      "end_line": 17,
+      "reason": "find_by_email writes the \"email:\" cache entries that go stale. This is the cache key scheme that update_email must invalidate."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 13270,
+    "output_tokens": 1951,
+    "total_tokens": 15221,
+    "llm_calls": 4,
+    "tool_calls": 5,
+    "total_seconds": 11.41,
+    "phase_seconds": {
+      "index": 0.737,
+      "localize": 5.871,
+      "context": 0.007,
+      "patch": 4.793
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "tests still failing",
+    "applied_with": "strict",
+    "output": " user_id, new_email):\n>       old_user = self.store.get_by_id(user_id)\n                   ^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'UserStore' object has no attribute 'get_by_id'\n\nusers/service.py:20: AttributeError\n_____________________________ test_new_email_found _____________________________\n\n    def test_new_email_found():\n        svc = make()\n        svc.find_by_email(\"alice@example.com\")\n>       svc.update_email(1, \"alice@new.com\")\n\ntests/test_service.py:26: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <users.service.UserService object at 0x702041466350>, user_id = 1\nnew_email = 'alice@new.com'\n\n    def update_email(self, user_id, new_email):\n>       old_user = self.store.get_by_id(user_id)\n                   ^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'UserStore' object has no attribute 'get_by_id'\n\nusers/service.py:20: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_hidden.py::test_case_insensitive_old_email_cleared - Attrib...\nFAILED tests/test_hidden.py::test_other_users_unaffected - AttributeError: 'U...\nFAILED tests/test_hidden.py::test_update_to_same_email - AttributeError: 'Use...\nFAILED tests/test_hidden.py::test_two_updates_in_a_row - AttributeError: 'Use...\nFAILED tests/test_service.py::test_old_email_no_longer_found - AttributeError...\nFAILED tests/test_service.py::test_new_email_found - AttributeError: 'UserSto...\n6 failed, 1 passed in 0.16s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-170509-30dce7.jsonl"
+}

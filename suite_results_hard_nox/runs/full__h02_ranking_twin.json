@@ -1,0 +1,44 @@
+{
+  "config": "full",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/search/ranker.py b/search/ranker.py\nindex 738f40c..34df6ad 100644\n--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -3,4 +3,4 @@\n \n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Sort uses reverse=True on the (score, title) tuple, which makes titles descending for equal scores. Fix by using key (-score, title) without reverse."
+    },
+    {
+      "file": "search/legacy_ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Same bug in the legacy ranker (not called by the engine, but has the identical reverse=True tie-break problem)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11261,
+    "output_tokens": 1368,
+    "total_tokens": 12629,
+    "llm_calls": 4,
+    "tool_calls": 13,
+    "total_seconds": 10.311,
+    "phase_seconds": {
+      "index": 0.812,
+      "localize": 6.263,
+      "context": 0.009,
+      "patch": 3.225
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.11s\n"
+  },
+  "trace_path": "traces\\full-20261204-173651-b6a01d.jsonl"
+}

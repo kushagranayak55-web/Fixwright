@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h07_cycle_detection",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/deps/resolver.py b/deps/resolver.py\nindex 33450dd..6fb0020 100644\n--- a/deps/resolver.py\n+++ b/deps/resolver.py\n@@ -25,4 +25,7 @@ def install_order(graph):\n                 if not ds and name not in order and name not in ready:\n                     ready.append(name)\n         ready.sort()\n+    remaining = [name for name in deps if name not in order]\n+    if remaining:\n+        raise CycleError(remaining)\n     return order\n",
+  "locations": [
+    {
+      "file": "deps/resolver.py",
+      "start_line": 17,
+      "end_line": 28,
+      "reason": "After the while loop, the function must compare len(order) with len(deps) and raise CycleError(set(deps) - set(order)) when packages remain; currently it returns the incomplete order silently."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 9408,
+    "output_tokens": 1260,
+    "total_tokens": 10668,
+    "llm_calls": 4,
+    "tool_calls": 11,
+    "total_seconds": 11.349,
+    "phase_seconds": {
+      "index": 0.827,
+      "localize": 5.386,
+      "context": 0.01,
+      "patch": 5.124
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.10s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261205-032711-800736.jsonl"
+}

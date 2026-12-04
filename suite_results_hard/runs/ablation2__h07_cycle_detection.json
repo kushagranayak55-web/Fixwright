@@ -1,0 +1,38 @@
+{
+  "config": "ablation2",
+  "case": "h07_cycle_detection",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/deps/resolver.py\n+++ b/deps/resolver.py\n@@ -1,5 +1,5 @@\n \"\"\"Dependency ordering.\"\"\"\n-from deps.errors import CycleError  # noqa: F401\n+from deps.errors import CycleError\n \n \n def install_order(graph):\n@@ -24,5 +24,8 @@\n                 ds.remove(node)\n                 if not ds and name not in order and name not in ready:\n                     ready.append(name)\n         ready.sort()\n-    return order\n+    if len(order) != len(deps):\n+        leftover = [name for name in deps if name not in order]\n+        raise CycleError(leftover)\n+    return order\n",
+  "locations": [
+    {
+      "file": "deps/resolver.py",
+      "start_line": 17,
+      "end_line": 28,
+      "reason": "After the while loop, order is missing the cyclic packages. Add a check that raises CycleError(remaining names) when len(order) < len(deps). CycleError is already imported on line 2."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 9418,
+    "output_tokens": 1845,
+    "total_tokens": 11263,
+    "llm_calls": 4,
+    "tool_calls": 6,
+    "total_seconds": 11.722,
+    "phase_seconds": {
+      "index": 1.002,
+      "localize": 5.397,
+      "context": 0.014,
+      "patch": 5.305
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.09s\n"
+  },
+  "trace_path": "traces\\ablation2-20261204-184937-da6cbd.jsonl"
+}

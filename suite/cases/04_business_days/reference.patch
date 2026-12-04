@@ -1,0 +1,13 @@
+diff --git a/workdays.py b/workdays.py
+index 7223029..011c906 100644
+--- a/workdays.py
++++ b/workdays.py
+@@ -4,7 +4,7 @@ from datetime import timedelta
+ 
+ def is_business_day(day):
+     """Monday to Friday are business days."""
+-    return day.weekday() <= 5
++    return day.weekday() < 5
+ 
+ 
+ def business_days_between(start, end):

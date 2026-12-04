@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h08_acl_two_bugs",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "apply failed: error: patch failed: acl/check.py:8\nerror: acl/check.py: patch does not apply",
+  "attempts": 3,
+  "patch": "--- a/acl/roles.py\n+++ b/acl/roles.py\n@@ -12,6 +12,6 @@\n     info = ROLES[role]\n     perms = set(info[\"allow\"])\n     parent = info[\"inherits\"]\n     if parent:\n-        perms |= ROLES[parent][\"allow\"]\n+        perms |= permissions_for(parent)\n     return perms\n--- a/acl/check.py\n+++ b/acl/check.py\n@@ -8,8 +8,8 @@\n     A user may do what their role allows plus any `allow_extra` grants.\n     An explicit `deny` always wins over everything else.\n     \"\"\"\n-    if action in user.get(\"allow_extra\", set()):\n-        return True\n     if action in user.get(\"deny\", set()):\n         return False\n+    if action in user.get(\"allow_extra\", set()):\n+        return True\n     return action in permissions_for(user[\"role\"])\n",
+  "locations": [
+    {
+      "file": "acl/roles.py",
+      "start_line": 10,
+      "end_line": 17,
+      "reason": "Inheritance is only one level deep; must recurse through parent roles so admin gets viewer's 'read' via editor."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 13102,
+    "output_tokens": 3835,
+    "total_tokens": 16937,
+    "llm_calls": 6,
+    "tool_calls": 16,
+    "total_seconds": 23.258,
+    "phase_seconds": {
+      "index": 0.77,
+      "localize": 4.904,
+      "context": 0.013,
+      "patch": 17.567
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "...........                                                              [100%]\n11 passed in 0.12s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261205-032724-5e9813.jsonl"
+}

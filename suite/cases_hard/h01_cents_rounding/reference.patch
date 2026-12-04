@@ -1,0 +1,33 @@
+diff --git a/billing/discounts.py b/billing/discounts.py
+index f56ddeb..9ab603f 100644
+--- a/billing/discounts.py
++++ b/billing/discounts.py
+@@ -3,4 +3,4 @@
+ 
+ def discount_cents(amount, percent):
+     """Discount in cents for a dollar amount (percent is 0-100)."""
+-    return int(amount * percent)
++    return round(amount * percent)
+diff --git a/billing/invoice.py b/billing/invoice.py
+index b07cbcd..b67aef8 100644
+--- a/billing/invoice.py
++++ b/billing/invoice.py
+@@ -3,7 +3,7 @@
+ 
+ def line_total_cents(unit_price, quantity):
+     """Total for one invoice line, in cents."""
+-    return int(unit_price * quantity * 100)
++    return round(unit_price * quantity * 100)
+ 
+ 
+ def invoice_total_cents(lines):
+diff --git a/billing/tax.py b/billing/tax.py
+index fdc81db..d9135ff 100644
+--- a/billing/tax.py
++++ b/billing/tax.py
+@@ -3,4 +3,4 @@
+ 
+ def tax_cents(amount, rate):
+     """Tax in cents on a dollar amount at the given rate (0.2 means 20%)."""
+-    return int(amount * rate * 100)
++    return round(amount * rate * 100)

@@ -1,0 +1,10 @@
+diff --git a/tokenizer.py b/tokenizer.py
+index 78d7193..98d54ac 100644
+--- a/tokenizer.py
++++ b/tokenizer.py
+@@ -4,4 +4,4 @@ import re
+ 
+ def tokenize(text):
+     """Split text into lowercase words (letters, digits and apostrophes)."""
+-    return re.findall(r"[A-Za-z0-9']+", text)
++    return re.findall(r"[a-z0-9']+", text.lower())

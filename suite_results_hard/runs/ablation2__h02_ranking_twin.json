@@ -1,0 +1,38 @@
+{
+  "config": "ablation2",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -3,4 +3,4 @@\n \n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "rank() uses reverse=True on the (score, title) tuple, which reverses the alphabetical title tiebreak. Use key=lambda r: (-r.score, r.title) without reverse."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 16468,
+    "output_tokens": 1795,
+    "total_tokens": 18263,
+    "llm_calls": 5,
+    "tool_calls": 9,
+    "total_seconds": 11.287,
+    "phase_seconds": {
+      "index": 0.82,
+      "localize": 7.702,
+      "context": 0.011,
+      "patch": 2.749
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.10s\n"
+  },
+  "trace_path": "traces\\ablation2-20261204-184832-7afb96.jsonl"
+}

@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "02_slugify",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/slugs.py\n+++ b/slugs.py\n@@ -7,4 +7,4 @@\n     text = text.lower()\n     text = re.sub(r\"[^a-z0-9\\s-]\", \"\", text)\n-    text = text.replace(\" \", \"-\")\n+    text = re.sub(r\"[\\s-]+\", \"-\", text).strip(\"-\")\n     return text\n",
+  "locations": [
+    {
+      "file": "slugs.py",
+      "start_line": 5,
+      "end_line": 10,
+      "reason": "Single-line replace(\" \", \"-\") produces one dash per space with no collapsing of repeated separators and no stripping of leading/trailing dashes; the whole body needs normalizing (e.g. re.sub(r\"[\\s-]+\", \"-\", text).strip(\"-\"))."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 7083,
+    "output_tokens": 1110,
+    "total_tokens": 8193,
+    "llm_calls": 4,
+    "tool_calls": 4,
+    "total_seconds": 7.722,
+    "phase_seconds": {
+      "index": 0.786,
+      "localize": 4.067,
+      "context": 0.007,
+      "patch": 2.858
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.10s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-142527-fabc94.jsonl"
+}

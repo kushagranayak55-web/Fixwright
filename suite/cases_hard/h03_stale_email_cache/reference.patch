@@ -1,0 +1,15 @@
+diff --git a/users/service.py b/users/service.py
+index d1753ca..a8722fe 100644
+--- a/users/service.py
++++ b/users/service.py
+@@ -17,6 +17,10 @@ class UserService:
+         return user
+ 
+     def update_email(self, user_id, new_email):
++        old = self.store.get(user_id)
+         user = self.store.set_email(user_id, new_email)
+         self.cache.delete("user:" + str(user_id))
++        if old is not None:
++            self.cache.delete("email:" + normalize(old["email"]))
++        self.cache.delete("email:" + normalize(new_email))
+         return user

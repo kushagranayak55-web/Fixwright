@@ -1,0 +1,4 @@
+config,solved,total,lenient_apply,pass_rate,avg_tokens,avg_seconds,cost_usd
+baseline,8,10,5,80.0,7194,7.6,0.0111
+ablation1,10,10,4,100.0,10129,8.4,0.0147
+full,10,10,0,100.0,10502,11.5,0.016

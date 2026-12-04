@@ -1,0 +1,3 @@
+backoff_delays() starts too late and ignores the cap
+`backoff_delays(3)` should be [1.0, 2.0, 4.0] but returns [2.0, 4.0, 8.0].
+With attempts=8 we also end up sleeping 256 seconds even though the default cap is 30.

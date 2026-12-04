@@ -1,0 +1,44 @@
+{
+  "config": "ablation2",
+  "case": "h03_stale_email_cache",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/users/service.py\n+++ b/users/service.py\n@@ -17,6 +17,10 @@\n         return user\n \n     def update_email(self, user_id, new_email):\n+        old = self.store.get(user_id)\n         user = self.store.set_email(user_id, new_email)\n         self.cache.delete(\"user:\" + str(user_id))\n+        if old is not None:\n+            self.cache.delete(\"email:\" + normalize(old[\"email\"]))\n+        self.cache.delete(\"email:\" + normalize(new_email))\n         return user\n",
+  "locations": [
+    {
+      "file": "users/service.py",
+      "start_line": 19,
+      "end_line": 22,
+      "reason": "update_email invalidates the wrong cache key (\"user:<id>\") and never removes the \"email:<old_email>\" entry that find_by_email populates, so the old address keeps resolving to the account. It must read the old email before set_email and delete the \"email:\" key for it."
+    },
+    {
+      "file": "users/service.py",
+      "start_line": 9,
+      "end_line": 17,
+      "reason": "find_by_email writes the cache under the \"email:\" key with no tracking of which user it belongs to, which is why update_email has no way to invalidate it. This is the source of the stale entry."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 14021,
+    "output_tokens": 2006,
+    "total_tokens": 16027,
+    "llm_calls": 4,
+    "tool_calls": 6,
+    "total_seconds": 12.428,
+    "phase_seconds": {
+      "index": 0.786,
+      "localize": 6.623,
+      "context": 0.017,
+      "patch": 4.998
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.23s\n"
+  },
+  "trace_path": "traces\\ablation2-20261204-184845-7a1737.jsonl"
+}

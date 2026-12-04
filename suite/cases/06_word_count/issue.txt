@@ -1,0 +1,3 @@
+word_frequency() treats "Hello" and "hello" as different words
+`word_frequency("Hello, hello World")` should give {"hello": 2, "world": 1} but "Hello" and "hello" are counted separately.
+The same problem makes top_words() wrong.

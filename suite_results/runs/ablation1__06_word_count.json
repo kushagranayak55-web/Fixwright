@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "06_word_count",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/tokenizer.py\n+++ b/tokenizer.py\n@@ -4,4 +4,4 @@\n \n\n def tokenize(text):\n     \"\"\"Split text into lowercase words (letters, digits and apostrophes).\"\"\"\n-    return re.findall(r\"[A-Za-z0-9']+\", text)\n+    return re.findall(r\"[A-Za-z0-9']+\", text.lower())\n",
+  "locations": [
+    {
+      "file": "tokenizer.py",
+      "start_line": 5,
+      "end_line": 7,
+      "reason": "tokenize returns re.findall results without lowercasing; it should return text.lower() matches (e.g. re.findall(...) on text.lower(), or map str.lower) to match its docstring."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11597,
+    "output_tokens": 927,
+    "total_tokens": 12524,
+    "llm_calls": 5,
+    "tool_calls": 6,
+    "total_seconds": 7.834,
+    "phase_seconds": {
+      "index": 0.783,
+      "localize": 5.512,
+      "context": 0.009,
+      "patch": 1.526
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "recount",
+    "output": ".......                                                                  [100%]\n7 passed in 0.06s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-143007-fb05ca.jsonl"
+}

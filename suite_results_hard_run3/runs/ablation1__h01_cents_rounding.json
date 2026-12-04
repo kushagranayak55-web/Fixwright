@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "h01_cents_rounding",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/billing/invoice.py\n+++ b/billing/invoice.py\n@@ -3,7 +3,7 @@\n \n def line_total_cents(unit_price, quantity):\n     \"\"\"Total for one invoice line, in cents.\"\"\"\n-    return int(unit_price * quantity * 100)\n+    return round(unit_price * quantity * 100)\n \n \n def invoice_total_cents(lines):\n",
+  "locations": [
+    {
+      "file": "billing/invoice.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "Truncating with int() after float multiplication turns 19.99*100 into 1998 instead of 1999. Round to the nearest cent (round(...)) or compute with Decimal/integer cents."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 9586,
+    "output_tokens": 1339,
+    "total_tokens": 10925,
+    "llm_calls": 4,
+    "tool_calls": 6,
+    "total_seconds": 8.571,
+    "phase_seconds": {
+      "index": 0.733,
+      "localize": 4.669,
+      "context": 0.006,
+      "patch": 3.161
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "tests still failing",
+    "applied_with": "strict",
+    "output": "===================== FAILURES ===================================\n___________________________________ test_tax ___________________________________\n\n    def test_tax():\n>       assert tax_cents(19.99, 0.1) == 200\nE       assert 199 == 200\nE        +  where 199 = tax_cents(19.99, 0.1)\n\ntests/test_billing.py:15: AssertionError\n________________________________ test_discount _________________________________\n\n    def test_discount():\n>       assert discount_cents(19.99, 10) == 200\nE       assert 199 == 200\nE        +  where 199 = discount_cents(19.99, 10)\n\ntests/test_billing.py:19: AssertionError\n________________________________ test_tax_edges ________________________________\n\n    def test_tax_edges():\n>       assert tax_cents(0.29, 1.0) == 29\nE       assert 28 == 29\nE        +  where 28 = tax_cents(0.29, 1.0)\n\ntests/test_hidden.py:14: AssertionError\n_____________________________ test_discount_edges ______________________________\n\n    def test_discount_edges():\n>       assert discount_cents(1.15, 100) == 115\nE       assert 114 == 115\nE        +  where 114 = discount_cents(1.15, 100)\n\ntests/test_hidden.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_billing.py::test_tax - assert 199 == 200\nFAILED tests/test_billing.py::test_discount - assert 199 == 200\nFAILED tests/test_hidden.py::test_tax_edges - assert 28 == 29\nFAILED tests/test_hidden.py::test_discount_edges - assert 114 == 115\n4 failed, 7 passed in 0.12s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-175125-58037c.jsonl"
+}

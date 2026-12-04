@@ -1,0 +1,38 @@
+{
+  "config": "full_ctx",
+  "case": "h02_ranking_twin",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/search/ranker.py b/search/ranker.py\nindex 738f40c..34df6ad 100644\n--- a/search/ranker.py\n+++ b/search/ranker.py\n@@ -3,4 +3,4 @@\n \n def rank(results):\n     \"\"\"Best first; equal scores are ordered alphabetically by title.\"\"\"\n-    return sorted(results, key=lambda r: (r.score, r.title), reverse=True)\n+    return sorted(results, key=lambda r: (-r.score, r.title))\n",
+  "locations": [
+    {
+      "file": "search/ranker.py",
+      "start_line": 4,
+      "end_line": 6,
+      "reason": "sorted(..., key=(r.score, r.title), reverse=True) reverses the title order for ties; use key=(-r.score, r.title) with no reverse flag."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 10869,
+    "output_tokens": 1163,
+    "total_tokens": 12032,
+    "llm_calls": 4,
+    "tool_calls": 13,
+    "total_seconds": 10.301,
+    "phase_seconds": {
+      "index": 0.759,
+      "localize": 5.576,
+      "context": 0.022,
+      "patch": 3.937
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.09s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261204-185027-8898a8.jsonl"
+}

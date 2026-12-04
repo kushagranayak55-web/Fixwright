@@ -1,0 +1,3 @@
+@retry stops retrying after a few calls
+A function wrapped with @retry(times=2) retries correctly the first time we call it, but later calls fail on the first error instead of retrying.
+Same process, no code changes in between.

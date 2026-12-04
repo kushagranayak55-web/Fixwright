@@ -1,0 +1,38 @@
+{
+  "config": "ablation1",
+  "case": "09_brackets",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/brackets.py\n+++ b/brackets.py\n@@ -6,11 +6,11 @@\n def is_balanced(text):\n     \"\"\"True if every bracket in text is closed by the matching bracket in the right order.\"\"\"\n-    opens = 0\n+    stack = []\n     for ch in text:\n         if ch in \"([{\":\n-            opens += 1\n+            stack.append(ch)\n         elif ch in \")]}\":\n-            opens -= 1\n-            if opens < 0:\n-                return False\n-    return opens == 0\n+            if not stack or stack[-1] != PAIRS[ch]:\n+                return False\n+            stack.pop()\n+    return not stack\n",
+  "locations": [
+    {
+      "file": "brackets.py",
+      "start_line": 6,
+      "end_line": 16,
+      "reason": "Counter-based check ignores bracket type and order; replace with a stack validated against PAIRS."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 7823,
+    "output_tokens": 1643,
+    "total_tokens": 9466,
+    "llm_calls": 4,
+    "tool_calls": 5,
+    "total_seconds": 10.981,
+    "phase_seconds": {
+      "index": 0.819,
+      "localize": 5.655,
+      "context": 0.008,
+      "patch": 4.496
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "............                                                             [100%]\n12 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-143033-ba2ef3.jsonl"
+}

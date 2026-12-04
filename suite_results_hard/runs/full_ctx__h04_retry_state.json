@@ -1,0 +1,44 @@
+{
+  "config": "full_ctx",
+  "case": "h04_retry_state",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/resilience/retry.py b/resilience/retry.py\nindex d40368b..389f63a 100644\n--- a/resilience/retry.py\n+++ b/resilience/retry.py\n@@ -9,12 +9,11 @@ def retry(times=3, exceptions=(Exception,), delay=0.0, sleep=time.sleep):\n     Only exceptions listed in `exceptions` are retried (others propagate at once).\n     `sleep(delay)` is called between attempts.\n     \"\"\"\n-    attempts = 0\n \n     def decorator(func):\n         @functools.wraps(func)\n         def wrapper(*args, **kwargs):\n-            nonlocal attempts\n+            attempts = 0\n             while True:\n                 try:\n                     return func(*args, **kwargs)\n",
+  "locations": [
+    {
+      "file": "resilience/retry.py",
+      "start_line": 12,
+      "end_line": 12,
+      "reason": "Shared attempts counter defined once at decorator-factory level; must be removed from here."
+    },
+    {
+      "file": "resilience/retry.py",
+      "start_line": 16,
+      "end_line": 25,
+      "reason": "wrapper must create a fresh attempts=0 per call (before the while loop) and not use nonlocal shared state."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 8764,
+    "output_tokens": 1932,
+    "total_tokens": 10696,
+    "llm_calls": 4,
+    "tool_calls": 10,
+    "total_seconds": 13.235,
+    "phase_seconds": {
+      "index": 0.776,
+      "localize": 4.675,
+      "context": 0.021,
+      "patch": 7.756
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".........                                                                [100%]\n9 passed in 0.08s\n"
+  },
+  "trace_path": "traces\\full_ctx-20261204-185054-40edda.jsonl"
+}

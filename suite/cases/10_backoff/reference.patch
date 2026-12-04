@@ -1,0 +1,15 @@
+diff --git a/retry.py b/retry.py
+index 7d6c9aa..234b915 100644
+--- a/retry.py
++++ b/retry.py
+@@ -4,8 +4,8 @@
+ def backoff_delays(attempts, base=1.0, factor=2.0, cap=30.0):
+     """Seconds to wait before each retry: base, base*factor, ... never more than cap."""
+     delays = []
+-    delay = base * factor
++    delay = base
+     for _ in range(attempts):
+-        delays.append(delay)
++        delays.append(min(delay, cap))
+         delay *= factor
+     return delays

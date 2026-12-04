@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "h08_acl_two_bugs",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "tests failed: exit 1",
+  "attempts": 3,
+  "patch": "--- a/acl/roles.py\n+++ b/acl/roles.py\n@@ -13,5 +13,5 @@\n     perms = set(info[\"allow\"])\n     parent = info[\"inherits\"]\n     if parent:\n-        perms |= ROLES[parent][\"allow\"]\n+        perms |= permissions_for(parent)\n     return perms\n",
+  "locations": [
+    {
+      "file": "acl/roles.py",
+      "start_line": 10,
+      "end_line": 17,
+      "reason": "Inheritance is only one level deep: it unions ROLES[parent]['allow'] instead of the parent's full permission set, so admin (-> editor -> viewer) never gets 'read'. Should recurse via permissions_for(parent)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 12554,
+    "output_tokens": 2913,
+    "total_tokens": 15467,
+    "llm_calls": 6,
+    "tool_calls": 16,
+    "total_seconds": 19.576,
+    "phase_seconds": {
+      "index": 0.734,
+      "localize": 4.798,
+      "context": 0.006,
+      "patch": 14.035
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "tests still failing",
+    "applied_with": "strict",
+    "output": "...F.......                                                              [100%]\n=================================== FAILURES ===================================\n____________________________ test_deny_beats_grant _____________________________\n\n    def test_deny_beats_grant():\n        user = {\"role\": \"viewer\", \"allow_extra\": {\"write\"}, \"deny\": {\"write\"}}\n>       assert can(user, \"write\") is False\nE       AssertionError: assert True is False\nE        +  where True = can({'role': 'viewer', 'allow_extra': {'write'}, 'deny': {'write'}}, 'write')\n\ntests/test_acl.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_acl.py::test_deny_beats_grant - AssertionError: assert True...\n1 failed, 10 passed in 0.10s\n"
+  },
+  "trace_path": "traces\\full-20261204-173817-1dbd9a.jsonl"
+}

@@ -1,0 +1,7 @@
+mcp[cli]>=1.10,<2
+anthropic>=0.40
+networkx>=3.2
+rank-bm25>=0.2.2
+docker>=7.0
+PyGithub>=2.3
+python-dotenv>=1.0

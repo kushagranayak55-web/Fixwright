@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "09_brackets",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/brackets.py b/brackets.py\nindex 0b4a5c8..419fb07 100644\n--- a/brackets.py\n+++ b/brackets.py\n@@ -5,12 +5,11 @@ PAIRS = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n \n def is_balanced(text):\n     \"\"\"True if every bracket in text is closed by the matching bracket in the right order.\"\"\"\n-    opens = 0\n+    stack = []\n     for ch in text:\n         if ch in \"([{\":\n-            opens += 1\n+            stack.append(ch)\n         elif ch in \")]}\":\n-            opens -= 1\n-            if opens < 0:\n+            if not stack or stack.pop() != PAIRS[ch]:\n                 return False\n-    return opens == 0\n+    return not stack\n",
+  "locations": [
+    {
+      "file": "brackets.py",
+      "start_line": 6,
+      "end_line": 16,
+      "reason": "is_balanced counts opens instead of using a stack; it must push openers and verify each closer matches the top of the stack via PAIRS (and the stack must be empty at the end)."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 7798,
+    "output_tokens": 1562,
+    "total_tokens": 9360,
+    "llm_calls": 4,
+    "tool_calls": 10,
+    "total_seconds": 12.098,
+    "phase_seconds": {
+      "index": 0.806,
+      "localize": 4.741,
+      "context": 0.009,
+      "patch": 6.538
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "............                                                             [100%]\n12 passed in 0.05s\n"
+  },
+  "trace_path": "traces\\full-20261204-143239-f1fb3b.jsonl"
+}

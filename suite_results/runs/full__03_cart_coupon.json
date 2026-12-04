@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "03_cart_coupon",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/cart.py b/cart.py\nindex 24b7fd6..93b9db5 100644\n--- a/cart.py\n+++ b/cart.py\n@@ -15,7 +15,7 @@ class Cart:\n         total = 0.0\n         for _name, price, quantity in self.items:\n             total += price * quantity\n-            total = apply_coupon(total, self.coupon_percent)\n+        total = apply_coupon(total, self.coupon_percent)\n         return round(total, 2)\n \n     def total(self, tax_rate=0.0):\n",
+  "locations": [
+    {
+      "file": "cart.py",
+      "start_line": 13,
+      "end_line": 19,
+      "reason": "subtotal() calls apply_coupon on the running total inside the for loop, compounding the discount for every item. Sum all line totals first, then apply the coupon once before rounding."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11346,
+    "output_tokens": 1485,
+    "total_tokens": 12831,
+    "llm_calls": 4,
+    "tool_calls": 10,
+    "total_seconds": 12.314,
+    "phase_seconds": {
+      "index": 1.017,
+      "localize": 5.277,
+      "context": 0.008,
+      "patch": 6.009
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.07s\n"
+  },
+  "trace_path": "traces\\full-20261204-143118-02528b.jsonl"
+}

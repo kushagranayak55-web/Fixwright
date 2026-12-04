@@ -1,0 +1,29 @@
+{
+  "config": "ablation2",
+  "case": "h01_cents_rounding",
+  "model": "claude-haiku-5-5",
+  "status": "failed",
+  "error": "RuntimeError: localization_failed: no usable locations found",
+  "attempts": 0,
+  "patch": null,
+  "locations": [],
+  "metrics": {
+    "input_tokens": 8842,
+    "output_tokens": 813,
+    "total_tokens": 9655,
+    "llm_calls": 3,
+    "tool_calls": 5,
+    "total_seconds": 7.352,
+    "phase_seconds": {
+      "index": 1.678,
+      "localize": 5.649
+    }
+  },
+  "score": {
+    "resolved": false,
+    "reason": "no patch produced",
+    "applied_with": null,
+    "output": ""
+  },
+  "trace_path": "traces\\ablation2-20261204-184825-c149b3.jsonl"
+}

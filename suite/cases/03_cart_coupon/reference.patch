@@ -1,0 +1,13 @@
+diff --git a/cart.py b/cart.py
+index 24b7fd6..93b9db5 100644
+--- a/cart.py
++++ b/cart.py
+@@ -15,7 +15,7 @@ class Cart:
+         total = 0.0
+         for _name, price, quantity in self.items:
+             total += price * quantity
+-            total = apply_coupon(total, self.coupon_percent)
++        total = apply_coupon(total, self.coupon_percent)
+         return round(total, 2)
+ 
+     def total(self, tax_rate=0.0):

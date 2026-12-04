@@ -1,0 +1,3 @@
+Coupon gives too much discount when the cart has several items
+A 10% coupon on a cart with a $20 item and a $30 item should cost $45.00, but we are charged less than that.
+Single-item carts look fine. Taxes are added after the coupon.

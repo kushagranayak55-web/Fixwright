@@ -1,0 +1,13 @@
+# Builds the sandbox image used by servers/sandbox_server.py:
+#   docker compose build
+# Extra dependencies of the target repo (the sandbox has NO network at run time):
+#   PIP_PACKAGES="requests pytest-mock" docker compose build
+services:
+  sandbox-image:
+    image: swe-agent-sandbox:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.sandbox
+      args:
+        PIP_PACKAGES: "${PIP_PACKAGES:-}"
+    command: ["true"]

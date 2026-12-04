@@ -1,0 +1,3 @@
+business_days_between() counts Saturdays
+From Monday 2026-01-05 to Monday 2026-01-12 there are 5 business days (Mon-Fri) but the function returns 6.
+It looks like weekends are not fully excluded.

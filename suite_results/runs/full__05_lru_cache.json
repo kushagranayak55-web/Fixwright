@@ -1,0 +1,44 @@
+{
+  "config": "full",
+  "case": "05_lru_cache",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/lru.py b/lru.py\nindex ab24a44..a723934 100644\n--- a/lru.py\n+++ b/lru.py\n@@ -13,11 +13,13 @@ class LRUCache:\n         \"\"\"Return the value for key (marks it as recently used).\"\"\"\n         if key not in self._data:\n             return default\n+        self._data.move_to_end(key)\n         return self._data[key]\n \n     def put(self, key, value):\n         \"\"\"Insert or update key (marks it as recently used); evict the least recently used if full.\"\"\"\n         self._data[key] = value\n+        self._data.move_to_end(key)\n         if len(self._data) > self.capacity:\n             self._data.popitem(last=False)\n \n",
+  "locations": [
+    {
+      "file": "lru.py",
+      "start_line": 12,
+      "end_line": 16,
+      "reason": "get() must move the accessed key to the most-recent end (self._data.move_to_end(key)) when it is present, otherwise reads don't count as use."
+    },
+    {
+      "file": "lru.py",
+      "start_line": 18,
+      "end_line": 22,
+      "reason": "put() must move an existing key to the most-recent end after assigning (self._data.move_to_end(key)); assigning to an existing OrderedDict key keeps its old position, so overwrites don't count as use."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11341,
+    "output_tokens": 1106,
+    "total_tokens": 12447,
+    "llm_calls": 4,
+    "tool_calls": 10,
+    "total_seconds": 9.57,
+    "phase_seconds": {
+      "index": 0.823,
+      "localize": 5.093,
+      "context": 0.008,
+      "patch": 3.642
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.06s\n"
+  },
+  "trace_path": "traces\\full-20261204-143143-967d39.jsonl"
+}

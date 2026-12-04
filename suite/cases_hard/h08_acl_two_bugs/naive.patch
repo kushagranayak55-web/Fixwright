@@ -1,0 +1,11 @@
+diff --git a/acl/roles.py b/acl/roles.py
+index 25ee50d..e317c30 100644
+--- a/acl/roles.py
++++ b/acl/roles.py
+@@ -13,5 +13,5 @@ def permissions_for(role):
+     perms = set(info["allow"])
+     parent = info["inherits"]
+     if parent:
+-        perms |= ROLES[parent]["allow"]
++        perms |= permissions_for(parent)
+     return perms

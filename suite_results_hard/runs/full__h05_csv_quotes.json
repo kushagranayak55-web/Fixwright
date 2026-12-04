@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "h05_csv_quotes",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/csvlite/reader.py b/csvlite/reader.py\nindex 7cea3d7..b1a5158 100644\n--- a/csvlite/reader.py\n+++ b/csvlite/reader.py\n@@ -7,4 +7,28 @@ def parse_line(line):\n     Fields may be wrapped in double quotes. Inside quotes a comma is literal and a\n     doubled quote (\"\") stands for one literal quote. Spaces are kept as they are.\n     \"\"\"\n-    return [field.strip('\"') for field in line.split(\",\")]\n+    fields = []\n+    field = []\n+    in_quotes = False\n+    i = 0\n+    while i < len(line):\n+        ch = line[i]\n+        if in_quotes:\n+            if ch == '\"':\n+                if i + 1 < len(line) and line[i + 1] == '\"':\n+                    field.append('\"')\n+                    i += 1\n+                else:\n+                    in_quotes = False\n+            else:\n+                field.append(ch)\n+        elif ch == '\"':\n+            in_quotes = True\n+        elif ch == \",\":\n+            fields.append(\"\".join(field))\n+            field = []\n+        else:\n+            field.append(ch)\n+        i += 1\n+    fields.append(\"\".join(field))\n+    return fields\n",
+  "locations": [
+    {
+      "file": "csvlite/reader.py",
+      "start_line": 4,
+      "end_line": 10,
+      "reason": "parse_line splits on all commas without tracking quoted sections, so commas inside quotes split fields; it should scan characters, treating commas inside double quotes as literal and handling \"\" escapes."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 9043,
+    "output_tokens": 2360,
+    "total_tokens": 11403,
+    "llm_calls": 4,
+    "tool_calls": 10,
+    "total_seconds": 14.001,
+    "phase_seconds": {
+      "index": 0.796,
+      "localize": 4.618,
+      "context": 0.006,
+      "patch": 8.578
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "............                                                             [100%]\n12 passed in 0.10s\n"
+  },
+  "trace_path": "traces\\full-20261204-170742-29294e.jsonl"
+}

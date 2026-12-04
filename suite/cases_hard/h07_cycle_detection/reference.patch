@@ -1,0 +1,11 @@
+diff --git a/deps/resolver.py b/deps/resolver.py
+index 33450dd..4066e91 100644
+--- a/deps/resolver.py
++++ b/deps/resolver.py
+@@ -25,4 +25,6 @@ def install_order(graph):
+                 if not ds and name not in order and name not in ready:
+                     ready.append(name)
+         ready.sort()
++    if len(order) < len(deps):
++        raise CycleError(set(deps) - set(order))
+     return order

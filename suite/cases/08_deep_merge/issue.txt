@@ -1,0 +1,3 @@
+deep_merge() overwrites nested settings and changes the input
+Merging {"db": {"host": "a", "port": 1}} with {"db": {"host": "b"}} loses the port instead of giving {"db": {"host": "b", "port": 1}}.
+Also, the dict we pass in as `base` gets modified, which breaks our default config.

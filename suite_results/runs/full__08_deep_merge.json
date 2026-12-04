@@ -1,0 +1,38 @@
+{
+  "config": "full",
+  "case": "08_deep_merge",
+  "model": "claude-haiku-5-5",
+  "status": "verified",
+  "error": null,
+  "attempts": 1,
+  "patch": "diff --git a/configmerge.py b/configmerge.py\nindex 5de4b37..4f44aa8 100644\n--- a/configmerge.py\n+++ b/configmerge.py\n@@ -1,12 +1,17 @@\n \"\"\"Configuration merging.\"\"\"\n \n+import copy\n+\n \n def deep_merge(base, override):\n     \"\"\"Return a new dict: base updated with override, merging nested dicts recursively.\n \n     Neither base nor override may be modified.\n     \"\"\"\n-    result = base\n+    result = copy.deepcopy(base)\n     for key, value in override.items():\n-        result[key] = value\n+        if isinstance(value, dict) and isinstance(result.get(key), dict):\n+            result[key] = deep_merge(result[key], value)\n+        else:\n+            result[key] = value\n     return result\n",
+  "locations": [
+    {
+      "file": "configmerge.py",
+      "start_line": 4,
+      "end_line": 12,
+      "reason": "Entire deep_merge body needs fixing: build a new dict (no alias to base), and when both base[key] and override[key] are dicts, recurse instead of overwriting."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 7100,
+    "output_tokens": 2450,
+    "total_tokens": 9550,
+    "llm_calls": 4,
+    "tool_calls": 9,
+    "total_seconds": 16.807,
+    "phase_seconds": {
+      "index": 0.786,
+      "localize": 4.931,
+      "context": 0.01,
+      "patch": 11.076
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": "........                                                                 [100%]\n8 passed in 0.06s\n"
+  },
+  "trace_path": "traces\\full-20261204-143221-eeac52.jsonl"
+}

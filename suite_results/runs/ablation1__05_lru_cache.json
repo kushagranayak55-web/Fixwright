@@ -1,0 +1,44 @@
+{
+  "config": "ablation1",
+  "case": "05_lru_cache",
+  "model": "claude-haiku-5-5",
+  "status": "patch_generated",
+  "error": null,
+  "attempts": 1,
+  "patch": "--- a/lru.py\n+++ b/lru.py\n@@ -12,11 +12,13 @@\n     def get(self, key, default=None):\n         \"\"\"Return the value for key (marks it as recently used).\"\"\"\n         if key not in self._data:\n             return default\n+        self._data.move_to_end(key)\n         return self._data[key]\n \n     def put(self, key, value):\n         \"\"\"Insert or update key (marks it as recently used); evict the least recently used if full.\"\"\"\n         self._data[key] = value\n+        self._data.move_to_end(key)\n         if len(self._data) > self.capacity:\n             self._data.popitem(last=False)\n",
+  "locations": [
+    {
+      "file": "lru.py",
+      "start_line": 12,
+      "end_line": 16,
+      "reason": "get() must call self._data.move_to_end(key) on a hit so the accessed key becomes most recently used."
+    },
+    {
+      "file": "lru.py",
+      "start_line": 18,
+      "end_line": 22,
+      "reason": "put() must call self._data.move_to_end(key) after inserting/updating the key so overwriting a key marks it most recently used before eviction."
+    }
+  ],
+  "metrics": {
+    "input_tokens": 11362,
+    "output_tokens": 1048,
+    "total_tokens": 12410,
+    "llm_calls": 4,
+    "tool_calls": 5,
+    "total_seconds": 7.177,
+    "phase_seconds": {
+      "index": 0.765,
+      "localize": 4.673,
+      "context": 0.01,
+      "patch": 1.724
+    }
+  },
+  "score": {
+    "resolved": true,
+    "reason": "all visible + hidden tests pass",
+    "applied_with": "strict",
+    "output": ".......                                                                  [100%]\n7 passed in 0.06s\n"
+  },
+  "trace_path": "traces\\ablation1-20261204-142959-6d9833.jsonl"
+}
