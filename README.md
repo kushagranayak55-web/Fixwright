@@ -1,4 +1,4 @@
-# swe-agent-mcp: an autonomous bug-fixing agent built on MCP
+# Fixwright: an autonomous bug-fixing agent built on MCP
 
 An agent that reads a GitHub issue, finds the faulty code, writes a patch with Claude, verifies it in a network-isolated Docker sandbox, and (optionally) opens a pull request. Built as three separate [MCP](https://modelcontextprotocol.io) servers driven by a small state machine, with an evaluation harness that measures what each component actually contributes.
 
@@ -68,6 +68,8 @@ Per case (runs that resolved it, out of 3):
 
 **What it does not show.** The suite is small (8 cases, written by me), uses one model, and covers Python only. The differences among the three best configurations should not be read as a ranking. The two hardest cases (h01, h08) stay mostly unsolved. I have not run SWE-bench; `eval/benchmark.py` contains a SWE-bench Lite harness, but none of the numbers above come from it. Opening a *real* pull request has only been exercised in dry-run mode.
 
+**An easier suite.** My first suite (`suite/cases`, 10 simple one-file bugs, results in `suite_results/`) was too easy to separate the configurations: with one run each, baseline resolved 8/10 and both the localizer and the test-loop configurations resolved 10/10. That is why I wrote the harder suite above.
+
 ## Engineering notes (things that went wrong, and what I learned)
 
 - **Evaluation bias.** My first scorer used a strict `git apply`. LLM diffs often omit trailing context, which `git apply` rejects, so correct fixes from the non-sandboxed configs were scored as failures (9 of 20 raw patches needed lenient application). The sandbox already had fallbacks, so the loop looked artificially strong (my first table read 30% / 60% / 100%). I now score every configuration with the same four apply strategies, and the report counts how many patches needed leniency.
@@ -80,8 +82,8 @@ Per case (runs that resolved it, out of 3):
 Requires Python 3.10+, Docker Desktop (only for the test loop), and an Anthropic API key. Developed on Windows 11.
 
 ```bash
-git clone https://github.com/<your-username>/swe-agent-mcp
-cd swe-agent-mcp
+git clone https://github.com/kushagranayak55-web/Fixwright
+cd Fixwright
 python -m venv .venv
 .venv\Scripts\activate            # Windows (Linux/macOS: source .venv/bin/activate)
 pip install -r requirements.txt
@@ -123,6 +125,7 @@ Patches are executed only inside a container with no network, dropped capabiliti
 agent/        orchestrator (MCP client + state machine), prompts, config presets, tracing
 servers/      the three MCP servers
 suite/        evaluation: cases, hidden tests, scorer, runner, validator, aggregator
+suite_results*/  raw per-run results (patches, scores, metrics); suite_summary.md has the 3-run averages
 eval/         SWE-bench Lite harness (not used for the reported results)
 examples/     toy buggy repo
 docker/       sandbox image
