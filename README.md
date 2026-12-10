@@ -5,6 +5,8 @@ An agent that reads a GitHub issue, finds the faulty code, writes a patch with C
 **Headline result** (8 multi-file bugs, scored with hidden tests, mean of 3 runs, Claude Haiku 5.5):
 adding an AST-based localizer took the resolve rate from **29% to 50%**, and showing the patch writer the code that the located code references took it to **71%**. All 120 evaluation runs cost about **$0.26** in total.
 
+**Real pull request:** Fixwright opened [this pull request](https://github.com/kushagranayak55-web/Fixwright-demo/pull/2) on a demo repository I own, going from a GitHub issue to a verified patch with a written description.
+
 ```mermaid
 flowchart LR
   I[GitHub issue] --> L["Localize<br/>BM25 + AST call graph"]
@@ -66,7 +68,7 @@ Per case (runs that resolved it, out of 3):
 2. **Context matters more than anything else I tried (50% to 71%).** The patch writer originally saw only the located line ranges. In h07 it never saw `CycleError`'s constructor and passed a string, so `error.nodes` became a list of characters. In h03 it invented a `get_by_id` method that does not exist. Showing the source of the symbols the located code references fixed both, consistently (h07: 0/3 to 3/3).
 3. **The Docker test loop did not add measurable accuracy on top of context.** The three right-hand configurations (62.5%, 66.7%, 70.8%) are within run-to-run noise at this sample size. The loop fixed h03 when context was missing (0/3 to 3/3), but the context feature makes the same fix without the extra latency.
 
-**What it does not show.** The suite is small (8 cases, written by me), uses one model, and covers Python only. The differences among the three best configurations should not be read as a ranking. The two hardest cases (h01, h08) stay mostly unsolved. I have not run SWE-bench; `eval/benchmark.py` contains a SWE-bench Lite harness, but none of the numbers above come from it. Opening a *real* pull request has only been exercised in dry-run mode.
+**What it does not show.** The suite is small (8 cases, written by me), uses one model, and covers Python only. The differences among the three best configurations should not be read as a ranking. The two hardest cases (h01, h08) stay mostly unsolved. I have not run SWE-bench; `eval/benchmark.py` contains a SWE-bench Lite harness, but none of the numbers above come from it. A real pull request has been opened once, on a demo repository I own ([PR #2](https://github.com/kushagranayak55-web/Fixwright-demo/pull/2)); I have not tried third-party repositories.
 
 **An easier suite.** My first suite (`suite/cases`, 10 simple one-file bugs, results in `suite_results/`) was too easy to separate the configurations: with one run each, baseline resolved 8/10 and both the localizer and the test-loop configurations resolved 10/10. That is why I wrote the harder suite above.
 

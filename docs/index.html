@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixwright: point it at a GitHub issue, get back a tested patch</title>
+<meta name="description" content="Fixwright reads a GitHub issue, finds the faulty code, writes a fix, proves it in a no-network sandbox, and prepares the pull request.">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#1f2328;--mute:#59636e;--line:#d1d9e0;--g:#1a7f37;--gbg:#dafbe1;--p:#8250df;--pbg:#f3ebff;--r:#cf222e;--rbg:#ffebe9;--hero:#141a3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--panel:#151b23;--ink:#e6edf3;--mute:#9198a1;--line:#30363d;--g:#3fb950;--gbg:#12261e;--p:#ab7df8;--pbg:#2a1f45;--r:#ff7b72;--rbg:#3d1d20;--hero:#0b1030;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+a{color:var(--p)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.hero{background:var(--hero);color:#fff;padding:56px 0 64px}
+h1{font-size:clamp(34px,6.4vw,60px);line-height:1.05;letter-spacing:-.03em;margin:0 0 18px;max-width:15em}
+.sub{font-size:19px;color:#c5cbe8;max-width:44em;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 40px}
+.b{display:inline-block;padding:10px 18px;border-radius:7px;border:1px solid #fff;background:#fff;color:#141a3a;text-decoration:none;font:600 15px system-ui,sans-serif;cursor:pointer}
+.b.o{background:transparent;color:#fff;border-color:#6f78ad}
+.win{background:var(--panel);color:var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.bar0{padding:10px 16px;border-bottom:1px solid var(--line);color:var(--mute);font-size:14px}
+.st{display:none;padding:16px 20px;border-bottom:1px solid var(--line)}
+.st:last-child{border-bottom:0}
+.st.show{display:block;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.lab{font-weight:700;font-size:15px;margin:0 0 8px}
+.hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.badge{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.badge.g{background:var(--gbg);color:var(--g)}
+.badge.p{background:var(--pbg);color:var(--p)}
+.st p{margin:0;color:var(--mute);font-size:15px}
+#feed{list-style:none;margin:0;padding:0}
+#feed li{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:15px;color:var(--mute)}
+#feed li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+#feed li.run{color:var(--ink)}
+#feed li.run::before{border-top-color:var(--p);animation:sp .7s linear infinite}
+#feed li.ok{color:var(--ink)}
+#feed li.ok::before{content:"\2713";border-color:var(--g);background:var(--g);color:#fff;font-size:11px;line-height:12px;text-align:center}
+@keyframes sp{to{transform:rotate(360deg)}}
+.diff{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid var(--line);border-radius:6px;overflow-x:auto;margin:10px 0;white-space:pre}
+.diff div{padding:0 12px;opacity:0;transition:opacity .25s}
+.diff div.in{opacity:1}
+.diff .f{background:var(--bg);color:var(--mute)}
+.diff .a{background:var(--gbg)}
+.diff .d{background:var(--rbg)}
+#checks{opacity:0;transition:opacity .4s;font-size:15px;color:var(--g);font-weight:600}
+#checks.in{opacity:1}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 0}
+main{padding:8px 0 72px}
+h2{font-size:24px;margin:60px 0 14px;letter-spacing:-.01em}
+p{max-width:68ch}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;list-style:none;padding:0;margin:0;counter-reset:h}
+.how li{counter-increment:h;border-top:3px solid var(--p);padding-top:10px;font-size:15px;color:var(--mute)}
+.how li::before{content:counter(h);display:block;font-weight:700;color:var(--p)}
+.how b{display:block;color:var(--ink);font-size:17px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0 0 10px}
+.row{display:grid;grid-template-columns:230px 1fr 52px;gap:4px 12px;align-items:center}
+.row small{grid-column:2/4;color:var(--mute);margin:0 0 10px;font-size:13px}
+.bar{height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--p)}
+.nz .bar i{opacity:.45}
+.row b{text-align:right}
+.meta{color:var(--mute);font-size:14px}
+ul.l{padding-left:20px;max-width:68ch}
+ul.l li{margin:0 0 8px}
+footer{color:var(--mute);font-size:14px;margin-top:56px}
+@media (max-width:720px){.how{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 52px}.row span,.row small{grid-column:1/3}}
+</style>
+<noscript><style>.st{display:block!important}.diff div,#checks{opacity:1!important}#feed li::before{content:"\2713"}</style></noscript>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>Point it at a GitHub issue. Get back a tested patch.</h1>
+<p class="sub">Fixwright reads the issue, finds the faulty code in the repository, writes a fix, proves it in a sandbox with no network, and prepares the pull request.</p>
+<div class="cta">
+<a class="b" href="https://github.com/kushagranayak55-web/Fixwright">Read the code</a>
+<a class="b o" href="https://github.com/kushagranayak55-web/Fixwright-demo/pull/2">See the real pull request</a>
+<button class="b o" id="replay" type="button">Replay the run</button>
+</div>
+<div class="win" aria-label="Recorded run">
+<div class="bar0">Recorded run on examples/toy_repo, sped up: one attempt, 4 model calls, 11.7 seconds, about $0.001</div>
+<section class="st" id="s1">
+<p class="lab">Issue</p>
+<div class="hd"><span class="badge g">Open</span><b>average() returns the wrong value</b></div>
+<p>average([2, 4, 6]) returns 6.0 but the mean is 4.0. average([10]) even crashes with ZeroDivisionError.</p>
+</section>
+<section class="st" id="s2">
+<p class="lab">Fixwright at work</p>
+<ul id="feed">
+<li>Indexed the repository: functions, classes and call graph</li>
+<li>Located calc.py line 13: the divisor should be len(numbers), not len(numbers) - 1</li>
+<li>Wrote a patch</li>
+<li>Ran the tests in a container with no network: 3 passed</li>
+</ul>
+</section>
+<section class="st" id="s3">
+<p class="lab">Pull request</p>
+<div class="hd"><span class="badge p">Open</span><b>Fix average() dividing by len-1 instead of len</b></div>
+<div class="diff" id="diff">
+<div class="f">calc.py</div>
+<div class="d">-    return total(numbers) / (len(numbers) - 1)</div>
+<div class="a">+    return total(numbers) / len(numbers)</div>
+</div>
+<div id="checks">&#10003; Tests passed in the sandbox before the PR was opened</div>
+<p class="cap">This is a real pull request that Fixwright opened on a demo repository I own: <a href="https://github.com/kushagranayak55-web/Fixwright-demo/pull/2">view PR #2 on GitHub</a>.</p>
+</section>
+</div>
+</div></header>
+
+<main><div class="wrap">
+<h2>How it works</h2>
+<ol class="how">
+<li><b>Locate</b>BM25 search plus an AST call graph finds the functions behind the bug.</li>
+<li><b>Gather context</b>It reads the located code and the code that code uses.</li>
+<li><b>Patch and verify</b>Claude writes a diff. Tests run in Docker with no network, with up to 3 retries.</li>
+<li><b>Prepare the PR</b>Dry run by default. Real pull requests only on repositories you own.</li>
+</ol>
+
+<h2>Run it on a repository</h2>
+<pre>python -m agent.orchestrator --config full_ctx \
+  --repo-path ./my-repo --repo-name owner/my-repo --issue 12 \
+  --test-command "pytest -q" --pr-mode dry_run --model claude-haiku-5-5</pre>
+<p class="meta">Needs a local clone, a GitHub token to read the issue, and Docker for the test loop. The sandbox has no network, so it must already contain the repository's dependencies.</p>
+
+<h2>What I measured</h2>
+<p>8 multi-file bugs that I wrote, scored with hidden tests the agent never sees. Mean of 3 runs per setup, Claude Haiku 5.5.</p>
+<div class="row"><span>grep baseline</span><div class="bar"><i style="width:29.2%"></i></div><b>29%</b><small>2/8, 3/8, 2/8 bugs fixed per run</small></div>
+<div class="row"><span>+ AST call-graph localizer</span><div class="bar"><i style="width:50%"></i></div><b>50%</b><small>4/8, 4/8, 4/8</small></div>
+<div class="row"><span>+ code the located code uses</span><div class="bar"><i style="width:70.8%"></i></div><b>71%</b><small>6/8, 5/8, 6/8</small></div>
+<div class="row nz"><span>+ Docker test loop</span><div class="bar"><i style="width:62.5%"></i></div><b>63%</b><small>5/8, 5/8, 5/8</small></div>
+<div class="row nz"><span>+ test loop and code context</span><div class="bar"><i style="width:66.7%"></i></div><b>67%</b><small>6/8, 4/8, 6/8</small></div>
+<p class="meta">The last three bars differ by less than run-to-run noise, so I do not rank them. All 120 evaluation runs cost about $0.26.</p>
+
+<h2>What I learned</h2>
+<ul class="l">
+<li>My first scorer was biased. Strict <code>git apply</code> rejected correct patches and made the test loop look far better than it was.</li>
+<li>Most failures were missing context. In one bug the model never saw the class it had to call. Showing the code the located code uses fixed it in 3 of 3 runs.</li>
+<li>The self-correcting test loop added little once the context was right.</li>
+</ul>
+
+<h2>Limits</h2>
+<p>Small suite (8 bugs), one model, Python only. This is not a SWE-bench score. A real pull request has been opened once, on a demo repository I own; I have not tried third-party repositories. There is no public live version on purpose: it runs generated code and spends API credit on every request.</p>
+
+<footer>Built by Kushagra Nayak. <a href="https://github.com/kushagranayak55-web/Fixwright#results">Full results and method</a></footer>
+</div></main>
+<script>
+const $=s=>document.querySelector(s),all$=s=>[...document.querySelectorAll(s)];
+const feed=all$("#feed li"),diff=all$("#diff div"),sec=all$(".st"),chk=$("#checks");
+let T=[];
+const at=(ms,f)=>T.push(setTimeout(f,ms));
+function reset(){T.forEach(clearTimeout);T=[];sec.forEach(e=>e.classList.remove("show"));feed.forEach(l=>l.className="");diff.forEach(d=>d.classList.remove("in"));chk.classList.remove("in")}
+function showAll(){sec.forEach(e=>e.classList.add("show"));feed.forEach(l=>l.className="ok");diff.forEach(d=>d.classList.add("in"));chk.classList.add("in")}
+function play(){
+reset();
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){showAll();return}
+let t=150;
+at(t,()=>sec[0].classList.add("show"));t+=1100;
+at(t,()=>sec[1].classList.add("show"));
+feed.forEach(l=>{t+=500;at(t,()=>l.className="run");t+=850;at(t,()=>l.className="ok")});
+t+=500;at(t,()=>sec[2].classList.add("show"));
+diff.forEach(d=>{t+=280;at(t,()=>d.classList.add("in"))});
+t+=450;at(t,()=>chk.classList.add("in"));
+}
+$("#replay").addEventListener("click",play);
+play();
+</script>
+</body>
+</html>
