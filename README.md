@@ -7,6 +7,8 @@ adding an AST-based localizer took the resolve rate from **29% to 50%**, and sho
 
 **Real pull request:** Fixwright opened [this pull request](https://github.com/kushagranayak55-web/Fixwright-demo/pull/2) on a demo repository I own, going from a GitHub issue to a verified patch with a written description.
 
+**Demo:** [50-second explainer video and recorded run](https://kushagranayak55-web.github.io/Fixwright/#video).
+
 ```mermaid
 flowchart LR
   I[GitHub issue] --> L["Localize<br/>BM25 + AST call graph"]

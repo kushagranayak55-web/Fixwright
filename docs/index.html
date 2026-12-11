@@ -77,6 +77,7 @@ footer{color:var(--mute);font-size:14px;margin-top:56px}
 <div class="cta">
 <a class="b" href="https://github.com/kushagranayak55-web/Fixwright">Read the code</a>
 <a class="b o" href="https://github.com/kushagranayak55-web/Fixwright-demo/pull/2">See the real pull request</a>
+<a class="b o" href="#video">Watch the 50-second video</a>
 <button class="b o" id="replay" type="button">Replay the run</button>
 </div>
 <div class="win" aria-label="Recorded run">
@@ -110,6 +111,13 @@ footer{color:var(--mute);font-size:14px;margin-top:56px}
 </div></header>
 
 <main><div class="wrap">
+<h2 id="video">Watch it in 50 seconds</h2>
+<video controls preload="metadata" poster="poster.png" playsinline style="width:100%;display:block;border-radius:12px;background:#141a3a">
+<source src="fixwright-demo.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="fixwright-demo.mp4">Download it</a>.
+</video>
+<p class="meta">No sound needed: everything is captioned on screen.</p>
+
 <h2>How it works</h2>
 <ol class="how">
 <li><b>Locate</b>BM25 search plus an AST call graph finds the functions behind the bug.</li>
